@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html>
 <html lang="ko" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -6,7 +6,7 @@
 <title>스마트 학습 정리노트</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Gowun+Dodum&family=Nanum+Gothic:wght@400;700&family=Nanum+Myeongjo:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg-main: #f4f6f9;
@@ -141,6 +141,21 @@
   .btn-danger:hover { background: #fef2f2; }
   [data-theme="dark"] .btn-danger:hover { background: #3f1d1d; }
   .btn-sm { padding: 4px 8px; font-size: 0.78rem; }
+
+  .icon-edit-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 4px 6px;
+    border-radius: 5px;
+    opacity: 0.65;
+    transition: all 0.15s;
+  }
+  .icon-edit-btn:hover {
+    opacity: 1;
+    background: var(--bg-hover);
+  }
 
   .theme-group {
     display: flex;
@@ -342,7 +357,7 @@
     padding-bottom: 10px;
     border-bottom: 1px solid var(--border-color);
   }
-  .page-title-area { display: flex; align-items: center; gap: 10px; }
+  .page-title-area { display: flex; align-items: center; gap: 6px; }
   .page-title-area h2 { font-size: 1.25rem; }
 
   /* 노트 카드 */
@@ -383,8 +398,8 @@
   .note-body ul, .note-body ol { padding-left: 24px; margin: 6px 0; }
   .note-body a { color: var(--accent); text-decoration: underline; }
 
-  /* 빈칸 암기 가림막 */
-  .cloze-blank {
+  /* 빈칸 암기 가림막 (읽기 모드) */
+  .note-body .cloze-blank {
     background-color: var(--cloze-bg);
     color: var(--cloze-text);
     border-radius: 4px;
@@ -395,11 +410,22 @@
     transition: all 0.15s;
     border: 1px solid var(--border-color);
   }
-  .cloze-blank.revealed {
+  .note-body .cloze-blank.revealed {
     background-color: var(--accent-soft);
     color: var(--accent);
     font-weight: 700;
     user-select: text;
+  }
+
+  /* 에디터 내부에서는 빈칸 내용을 직접 수정할 수 있도록 점선 박스로 표시 */
+  .rich-editor .cloze-blank {
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    border: 1.5px dashed var(--accent);
+    border-radius: 4px;
+    padding: 1px 5px;
+    margin: 0 2px;
+    font-weight: 600;
   }
 
   /* 미디어 첨부 표시 */
@@ -461,8 +487,10 @@
   .toolbar-divider { width: 1px; height: 18px; background: var(--border-color); margin: 0 2px; }
 
   .hl-swatch {
-    width: 18px; height: 18px; border-radius: 3px; border: 1px solid #cbd5e1; cursor: pointer; display: inline-block;
+    width: 20px; height: 20px; border-radius: 4px; border: 1px solid #94a3b8;
+    cursor: pointer; display: inline-block; padding: 0;
   }
+  .hl-swatch:hover { transform: scale(1.1); }
 
   .rich-editor {
     min-height: 150px;
@@ -563,10 +591,10 @@
   </div>
 </header>
 
-<!-- 과목 탭 바 -->
+
 <div class="subject-bar" id="subjectBar"></div>
 
-<!-- 메인 작업 영역 -->
+
 <div class="workspace">
   <aside>
     <div class="sidebar-header">
@@ -580,20 +608,20 @@
   </aside>
 
   <main>
-    <!-- 세부 페이지 탭 -->
+    
     <div class="page-tab-bar" id="pageTabBar"></div>
 
-    <!-- 본문 스크롤 영역 -->
+    
     <div class="content-scroll">
       <div class="page-header-bar">
         <div class="page-title-area">
           <h2 id="currentPageTitle">단원을 선택하세요</h2>
-          <button class="btn btn-sm" id="renamePageBtn" onclick="renameCurrentPage()">이름 변경</button>
+          <button class="icon-edit-btn" id="renamePageBtn" onclick="renameCurrentPage()" title="페이지 이름 변경">✏️</button>
         </div>
         <button class="btn btn-primary" id="openEditorBtn" onclick="openEditor()">+ 새 노트 작성</button>
       </div>
 
-      <!-- 작성/수정 에디터 -->
+      
       <div class="editor-box" id="editorBox" style="display:none;">
         <div class="editor-top-row">
           <div style="display:flex; align-items:center; gap:8px;">
@@ -607,9 +635,13 @@
         <div class="toolbar">
           <select onchange="execCmd('fontName', this.value); this.selectedIndex=0;" title="글자체">
             <option value="">글자체</option>
-            <option value="'Noto Sans KR', sans-serif">기본 고딕체</option>
-            <option value="'Noto Serif KR', serif">명조체 (정독용)</option>
-            <option value="'Gowun Dodum', sans-serif">둥근 손글씨체</option>
+            <option value="'Noto Sans KR', sans-serif">본고딕 (기본)</option>
+            <option value="'Nanum Gothic', '나눔고딕', sans-serif">나눔고딕</option>
+            <option value="'Malgun Gothic', '맑은 고딕', sans-serif">맑은 고딕</option>
+            <option value="'Noto Serif KR', serif">본명조 (정독용)</option>
+            <option value="'Nanum Myeongjo', '나눔명조', serif">나눔명조</option>
+            <option value="'Gowun Dodum', sans-serif">고운돋움 (둥근체)</option>
+            <option value="'Nanum Pen Script', '나눔손글씨 펜', cursive">나눔손글씨 펜</option>
             <option value="'Fira Code', monospace">고정폭 (기호/수식)</option>
           </select>
 
@@ -622,31 +654,32 @@
           </select>
 
           <div class="toolbar-divider"></div>
-          <button onclick="execCmd('bold')" title="굵게"><b>B</b></button>
-          <button onclick="execCmd('italic')" title="기울임"><i>I</i></button>
-          <button onclick="execCmd('underline')" title="밑줄"><u>U</u></button>
+          <button type="button" onmousedown="event.preventDefault(); execCmd('bold')" title="굵게"><b>B</b></button>
+          <button type="button" onmousedown="event.preventDefault(); execCmd('italic')" title="기울임"><i>I</i></button>
+          <button type="button" onmousedown="event.preventDefault(); execCmd('underline')" title="밑줄"><u>U</u></button>
 
-          <label title="글자색" style="display:inline-flex; align-items:center; gap:2px; font-size:0.78rem; padding:2px 5px; border:1px solid var(--border-color); border-radius:4px; cursor:pointer;">
+          <label title="글자색" style="display:inline-flex; align-items:center; gap:2px; font-size:0.78rem; padding:2px 5px; border:1px solid var(--border-color); border-radius:4px; cursor:pointer; background:var(--bg-surface);">
             A<input type="color" value="#ef4444" onchange="execCmd('foreColor', this.value)" style="width:16px; height:16px; border:none; padding:0; background:none;">
           </label>
 
           <div class="toolbar-divider"></div>
           <span style="font-size:0.75rem; color:var(--text-muted);">형광펜:</span>
-          <span class="hl-swatch" style="background:#fef08a;" onclick="execCmd('hiliteColor', '#fef08a')" title="노랑"></span>
-          <span class="hl-swatch" style="background:#bbf7d0;" onclick="execCmd('hiliteColor', '#bbf7d0')" title="연두"></span>
-          <span class="hl-swatch" style="background:#fbcfe8;" onclick="execCmd('hiliteColor', '#fbcfe8')" title="분홍"></span>
-          <span class="hl-swatch" style="background:#bae6fd;" onclick="execCmd('hiliteColor', '#bae6fd')" title="하늘"></span>
-          <button onclick="execCmd('hiliteColor', 'transparent')" title="형광펜 지우기">지움</button>
+          <button type="button" class="hl-swatch" style="background:#fef08a;" onmousedown="event.preventDefault(); applyHighlight('#fef08a')" title="노랑 형광펜"></button>
+          <button type="button" class="hl-swatch" style="background:#bbf7d0;" onmousedown="event.preventDefault(); applyHighlight('#bbf7d0')" title="연두 형광펜"></button>
+          <button type="button" class="hl-swatch" style="background:#fbcfe8;" onmousedown="event.preventDefault(); applyHighlight('#fbcfe8')" title="분홍 형광펜"></button>
+          <button type="button" class="hl-swatch" style="background:#bae6fd;" onmousedown="event.preventDefault(); applyHighlight('#bae6fd')" title="하늘 형광펜"></button>
+          <button type="button" onmousedown="event.preventDefault(); clearHighlight()" title="형광펜 지우기">지움</button>
 
           <div class="toolbar-divider"></div>
-          <button onclick="execCmd('insertUnorderedList')" title="글머리 목록">• 목록</button>
-          <button onclick="execCmd('insertOrderedList')" title="번호 목록">1. 목록</button>
-          <button onclick="execCmd('indent')" title="층위 들여쓰기 (Tab)">⇥ 들여쓰기</button>
-          <button onclick="execCmd('outdent')" title="층위 내어쓰기 (Shift+Tab)">⇤ 내어쓰기</button>
+          <button type="button" onmousedown="event.preventDefault(); execCmd('insertUnorderedList')" title="글머리 목록">• 목록</button>
+          <button type="button" onmousedown="event.preventDefault(); execCmd('insertOrderedList')" title="번호 목록">1. 목록</button>
+          <button type="button" onmousedown="event.preventDefault(); execCmd('indent')" title="층위 들여쓰기 (Tab)">⇥ 들여쓰기</button>
+          <button type="button" onmousedown="event.preventDefault(); execCmd('outdent')" title="층위 내어쓰기 (Shift+Tab)">⇤ 내어쓰기</button>
 
           <div class="toolbar-divider"></div>
-          <button onclick="insertLink()" title="웹 하이퍼링크 삽입">🔗 링크</button>
-          <button onclick="wrapSelectionAsCloze()" style="background:var(--accent-soft); color:var(--accent); font-weight:700;" title="드래그한 글자를 암기 빈칸으로 만듭니다">⬛ 암기 빈칸화</button>
+          <button type="button" onmousedown="event.preventDefault(); insertLink()" title="웹 하이퍼링크 삽입">🔗 링크</button>
+          <button type="button" onmousedown="event.preventDefault(); wrapSelectionAsCloze()" style="background:var(--accent-soft); color:var(--accent); font-weight:700;" title="드래그한 글자를 암기 빈칸으로 만듭니다">⬛ 암기 빈칸화</button>
+          <button type="button" onmousedown="event.preventDefault(); unwrapSelectionCloze()" title="선택하거나 커서가 위치한 빈칸을 일반 글자로 되돌립니다">⬜ 빈칸 해제</button>
         </div>
 
         <div id="richEditor" class="rich-editor" contenteditable="true" placeholder="여기에 학습 내용을 정리하세요..."></div>
@@ -669,13 +702,13 @@
         </div>
       </div>
 
-      <!-- 노트 목록 -->
+      
       <div id="notesContainer"></div>
     </div>
   </main>
 </div>
 
-<!-- 과목 관리 모달 (순서 변경 + 원 색상 변경 + 이름 수정 + 삭제) -->
+
 <div class="modal-backdrop" id="subjectModal">
   <div class="modal">
     <div class="modal-header">
@@ -691,7 +724,7 @@
   </div>
 </div>
 
-<!-- 소제목(라벨) 관리 모달 -->
+
 <div class="modal-backdrop" id="labelModal">
   <div class="modal">
     <div class="modal-header">
@@ -707,7 +740,7 @@
   </div>
 </div>
 
-<!-- JSON 백업 및 동기화 모달 -->
+
 <div class="modal-backdrop" id="backupModal">
   <div class="modal">
     <div class="modal-header">
@@ -727,19 +760,17 @@
   </div>
 </div>
 
-<!-- 이미지 확대 뷰어 -->
+
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
   <img id="lightboxImg" src="" alt="확대 이미지">
 </div>
 
 <script>
-  // IndexedDB 설정
   const DB_NAME = 'SmartStudyNotebookDB';
   const DB_VERSION = 1;
   const STORE_NAME = 'notebookState';
   let db = null;
 
-  // 기본 초기 상태
   const DEFAULT_STATE = {
     appTitle: '스마트 학습 정리노트',
     theme: 'light',
@@ -806,7 +837,6 @@
   let tempImageData = null;
   let tempAudioData = null;
 
-  // IndexedDB 초기화 및 로드
   function initDB() {
     return new Promise((resolve, reject) => {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -846,7 +876,6 @@
     });
   }
 
-  // 앱 초기화
   window.addEventListener('DOMContentLoaded', async () => {
     await initDB();
     await loadState();
@@ -854,7 +883,6 @@
     renderAppTitle();
     renderAll();
 
-    // 에디터 Tab / Shift+Tab 개요 층위 지원
     const editor = document.getElementById('richEditor');
     editor.addEventListener('keydown', (e) => {
       if (e.key === 'Tab') {
@@ -864,22 +892,21 @@
     });
   });
 
-  // 노트 제목 수정 기능
   function renderAppTitle() {
     document.title = state.appTitle;
     const container = document.getElementById('titleContainer');
     container.innerHTML = `
-      <div class="app-title-wrap" onclick="startEditAppTitle()" title="클릭하여 노트 제목 수정">
-        <span class="app-title">${escapeHTML(state.appTitle)}</span>
-        <span style="font-size:0.85rem; opacity:0.65;">✏️</span>
-      </div>
+      
+        ${escapeHTML(state.appTitle)}
+        ✏️
+      
     `;
   }
 
   function startEditAppTitle() {
     const container = document.getElementById('titleContainer');
     container.innerHTML = `
-      <input type="text" id="appTitleInput" class="app-title-input" value="${escapeHTML(state.appTitle)}"
+      ${escapeHTML(state.appTitle)}"
         onblur="finishEditAppTitle()" onkeydown="if(event.key==='Enter') finishEditAppTitle()">
     `;
     const input = document.getElementById('appTitleInput');
@@ -898,7 +925,6 @@
     renderAppTitle();
   }
 
-  // 읽기 테마 전환
   function setTheme(themeName, shouldSave = true) {
     state.theme = themeName;
     document.documentElement.setAttribute('data-theme', themeName);
@@ -908,7 +934,6 @@
     if (shouldSave) saveState();
   }
 
-  // 현재 선택된 과목/단원/페이지 헬퍼
   function getActiveSubject() {
     return state.subjects.find(s => s.id === state.activeSubjectId) || state.subjects[0];
   }
@@ -923,7 +948,6 @@
     return unit.pages.find(p => p.id === state.activePageId) || unit.pages[0];
   }
 
-  // 전체 렌더링
   function renderAll() {
     renderSubjects();
     renderUnitsAndTree();
@@ -931,14 +955,13 @@
     renderNotes();
   }
 
-  // 과목 탭 렌더링
   function renderSubjects() {
     const bar = document.getElementById('subjectBar');
     bar.innerHTML = '';
     state.subjects.forEach(sub => {
       const btn = document.createElement('button');
       btn.className = 'subject-tab' + (sub.id === state.activeSubjectId ? ' active' : '');
-      btn.innerHTML = `<span class="subject-dot" style="background:${sub.color || '#3b82f6'};"></span>${escapeHTML(sub.name)}`;
+      btn.innerHTML = `${sub.color || '#3b82f6'};">${escapeHTML(sub.name)}`;
       btn.onclick = () => {
         state.activeSubjectId = sub.id;
         const firstUnit = sub.units[0];
@@ -965,7 +988,6 @@
     bar.appendChild(gearBtn);
   }
 
-  // 과목 관리 모달 (순서 변경 ▲▼ + 원 색상 변경 + 이름 수정)
   function openSubjectModal() {
     renderSubjectManageList();
     document.getElementById('subjectModal').classList.add('open');
@@ -978,13 +1000,13 @@
       const row = document.createElement('div');
       row.className = 'manage-row';
       row.innerHTML = `
-        <div style="display:flex; flex-direction:column; gap:2px;">
-          <button class="btn btn-sm" style="padding:1px 5px; font-size:0.7rem;" ${idx === 0 ? 'disabled' : ''} onclick="moveSubject(${idx}, -1)" title="앞으로 이동">▲</button>
-          <button class="btn btn-sm" style="padding:1px 5px; font-size:0.7rem;" ${idx === state.subjects.length - 1 ? 'disabled' : ''} onclick="moveSubject(${idx}, 1)" title="뒤로 이동">▼</button>
-        </div>
-        <input type="color" value="${sub.color || '#3b82f6'}" title="과목 원 색상 변경" onchange="updateSubjectColor('${sub.id}', this.value)">
-        <input type="text" value="${escapeHTML(sub.name)}" onchange="renameSubject('${sub.id}', this.value)">
-        <button class="btn btn-sm btn-danger" onclick="deleteSubject('${sub.id}')">삭제</button>
+        
+          ${idx === 0 ? 'disabled' : ''} onclick="moveSubject(${idx}, -1)" title="앞으로 이동">▲
+          ${idx === state.subjects.length - 1 ? 'disabled' : ''} onclick="moveSubject(${idx}, 1)" title="뒤로 이동">▼
+        
+        ${sub.color || '#3b82f6'}" title="과목 원 색상 변경" onchange="updateSubjectColor('${sub.id}', this.value)">
+        ${escapeHTML(sub.name)}" onchange="renameSubject('${sub.id}', this.value)">
+        ${sub.id}')">삭제
       `;
       list.appendChild(row);
     });
@@ -1060,14 +1082,13 @@
     renderAll();
   }
 
-  // 좌측 단원 및 세부 페이지 트리 렌더링
   function renderUnitsAndTree() {
     const container = document.getElementById('unitList');
     container.innerHTML = '';
     const sub = getActiveSubject();
     if (!sub) return;
 
-    sub.units.forEach((unit, uIdx) => {
+    sub.units.forEach((unit) => {
       const group = document.createElement('div');
       group.className = 'unit-group';
 
@@ -1075,11 +1096,11 @@
       const unitRow = document.createElement('div');
       unitRow.className = 'unit-item' + (isUnitActive ? ' active' : '');
       unitRow.innerHTML = `
-        <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📂 ${escapeHTML(unit.title)}</span>
-        <div class="unit-actions" onclick="event.stopPropagation()">
-          <button onclick="renameUnit('${unit.id}')" title="단원명 수정">✏️</button>
-          <button onclick="deleteUnit('${unit.id}')" title="단원 삭제">🗑️</button>
-        </div>
+        📂 ${escapeHTML(unit.title)}
+        
+          ${unit.id}')" title="단원명 수정">✏️
+          ${unit.id}')" title="단원 삭제">🗑️
+        
       `;
       unitRow.onclick = () => {
         state.activeUnitId = unit.id;
@@ -1090,13 +1111,12 @@
       };
       group.appendChild(unitRow);
 
-      // 하위 페이지 트리
       const tree = document.createElement('div');
       tree.className = 'subpage-tree';
       unit.pages.forEach(page => {
         const pItem = document.createElement('div');
         pItem.className = 'subpage-tree-item' + (page.id === state.activePageId ? ' active' : '');
-        pItem.innerHTML = `<span>📄 ${escapeHTML(page.title)}</span>`;
+        pItem.innerHTML = `📄 ${escapeHTML(page.title)}`;
         pItem.onclick = () => {
           state.activeUnitId = unit.id;
           state.activePageId = page.id;
@@ -1159,7 +1179,6 @@
     renderAll();
   }
 
-  // 본문 상단 세부 페이지 탭 바
   function renderPageTabs() {
     const bar = document.getElementById('pageTabBar');
     bar.innerHTML = '';
@@ -1170,8 +1189,8 @@
       const tab = document.createElement('div');
       tab.className = 'page-tab' + (page.id === state.activePageId ? ' active' : '');
       tab.innerHTML = `
-        <span>${escapeHTML(page.title)}</span>
-        ${unit.pages.length > 1 ? `<span onclick="event.stopPropagation(); deletePage('${page.id}')" style="font-size:0.75rem; opacity:0.6; margin-left:4px;" title="페이지 삭제">✕</span>` : ''}
+        ${escapeHTML(page.title)}
+        ${unit.pages.length > 1 ? `${page.id}')" style="font-size:0.75rem; opacity:0.6; margin-left:4px;" title="페이지 삭제">✕` : ''}
       `;
       tab.onclick = () => {
         state.activePageId = page.id;
@@ -1227,7 +1246,6 @@
     renderAll();
   }
 
-  // 노트 카드 렌더링
   function renderNotes() {
     const page = getActivePage();
     const titleEl = document.getElementById('currentPageTitle');
@@ -1244,9 +1262,9 @@
 
     if (page.notes.length === 0) {
       container.innerHTML = `
-        <div style="text-align:center; padding:50px 20px; color:var(--text-muted); border:1px dashed var(--border-color); border-radius:10px;">
-          아직 작성된 노트가 없습니다.<br>우측 상단의 <b>[+ 새 노트 작성]</b> 버튼을 눌러 핵심 내용을 정리해 보세요.
-        </div>
+        
+          아직 작성된 노트가 없습니다.우측 상단의 [+ 새 노트 작성] 버튼을 눌러 핵심 내용을 정리해 보세요.
+        
       `;
       return;
     }
@@ -1258,27 +1276,27 @@
 
       let mediaHTML = '';
       if (note.image || note.audio) {
-        mediaHTML += '<div class="note-media">';
+        mediaHTML += '';
         if (note.image) {
-          mediaHTML += `<img src="${note.image}" alt="첨부 이미지" onclick="openLightbox('${note.image}')">`;
+          mediaHTML += `${note.image}" alt="첨부 이미지" onclick="openLightbox('${note.image}')">`;
         }
         if (note.audio) {
-          mediaHTML += `<audio controls src="${note.audio}"></audio>`;
+          mediaHTML += `${note.audio}">`;
         }
-        mediaHTML += '</div>';
+        mediaHTML += '';
       }
 
       card.innerHTML = `
-        <div class="note-card-header">
-          <span class="note-tag">${escapeHTML(labelObj.emoji)} ${escapeHTML(labelObj.name)}</span>
-          <div class="note-card-actions">
-            <button class="btn btn-sm" ${idx === 0 ? 'disabled' : ''} onclick="moveNote(${idx}, -1)" title="위로">▲</button>
-            <button class="btn btn-sm" ${idx === page.notes.length - 1 ? 'disabled' : ''} onclick="moveNote(${idx}, 1)" title="아래로">▼</button>
-            <button class="btn btn-sm" onclick="editNote('${note.id}')">✏️ 수정</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteNote('${note.id}')">삭제</button>
-          </div>
-        </div>
-        <div class="note-body">${formatNoteContent(note.html)}</div>
+        
+          ${escapeHTML(labelObj.emoji)} ${escapeHTML(labelObj.name)}
+          
+            ${idx === 0 ? 'disabled' : ''} onclick="moveNote(${idx}, -1)" title="위로">▲
+            ${idx === page.notes.length - 1 ? 'disabled' : ''} onclick="moveNote(${idx}, 1)" title="아래로">▼
+            ${note.id}')">✏️ 수정
+            ${note.id}')">삭제
+          
+        
+        ${formatNoteContent(note.html)}
         ${mediaHTML}
       `;
       container.appendChild(card);
@@ -1287,12 +1305,10 @@
     updateClozeVisibility();
   }
 
-  // 자동 URL 하이퍼링크 및 빈칸 처리
   function formatNoteContent(html) {
     const temp = document.createElement('div');
     temp.innerHTML = html;
 
-    // 텍스트 노드 내 일반 URL을 자동 링크로 변환
     const walk = document.createTreeWalker(temp, NodeFilter.SHOW_TEXT, null, false);
     const textNodes = [];
     let n;
@@ -1305,12 +1321,11 @@
     textNodes.forEach(node => {
       if (urlRegex.test(node.nodeValue)) {
         const span = document.createElement('span');
-        span.innerHTML = escapeHTML(node.nodeValue).replace(urlRegex, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+        span.innerHTML = escapeHTML(node.nodeValue).replace(urlRegex, '1"target="blank"rel="noopenernoreferrer">1" target="_{b}lank" rel="noopener noreferrer">1"target="b​lank"rel="noopenernoreferrer">1');
         node.parentNode.replaceChild(span, node);
       }
     });
 
-    // 빈칸 클릭 이벤트 속성 부여
     temp.querySelectorAll('.cloze-blank').forEach(el => {
       el.setAttribute('onclick', 'this.classList.toggle("revealed")');
       el.setAttribute('title', '클릭하여 정답 확인/가리기');
@@ -1319,7 +1334,6 @@
     return temp.innerHTML;
   }
 
-  // 전체 암기 빈칸 토글
   function toggleAllCloze() {
     state.revealAllCloze = !state.revealAllCloze;
     updateClozeVisibility();
@@ -1334,15 +1348,13 @@
     });
   }
 
-  // 리치 에디터 열기/닫기
   function openEditor(noteToEdit = null) {
     const box = document.getElementById('editorBox');
     const select = document.getElementById('noteLabelSelect');
     const editor = document.getElementById('richEditor');
-    const status = document.getElementById('attachmentStatus');
 
     select.innerHTML = state.labels.map(l =>
-      `<option value="${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}</option>`
+      `${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}`
     ).join('');
 
     if (noteToEdit) {
@@ -1377,6 +1389,28 @@
     document.getElementById('richEditor').focus();
   }
 
+  function applyHighlight(color) {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    document.execCommand('styleWithCSS', false, true);
+    if (!document.execCommand('backColor', false, color)) {
+      document.execCommand('hiliteColor', false, color);
+    }
+    document.execCommand('foreColor', false, '#1e293b');
+    document.getElementById('richEditor').focus();
+  }
+
+  function clearHighlight() {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+    document.execCommand('styleWithCSS', false, true);
+    if (!document.execCommand('backColor', false, 'transparent')) {
+      document.execCommand('hiliteColor', false, 'transparent');
+    }
+    document.execCommand('removeFormat', false, null);
+    document.getElementById('richEditor').focus();
+  }
+
   function insertLink() {
     const url = prompt('연결할 웹 주소(URL)를 입력하세요:', 'https://');
     if (!url || !url.trim()) return;
@@ -1385,7 +1419,7 @@
       document.execCommand('createLink', false, url.trim());
     } else {
       const text = prompt('표시할 링크 이름:', url.trim()) || url.trim();
-      document.execCommand('insertHTML', false, `<a href="${escapeHTML(url.trim())}" target="_blank" rel="noopener noreferrer">${escapeHTML(text)}</a>`);
+      document.execCommand('insertHTML', false, `${escapeHTML(url.trim())}" target="_blank" rel="noopener noreferrer">${escapeHTML(text)}`);
     }
   }
 
@@ -1402,6 +1436,42 @@
     range.deleteContents();
     range.insertNode(span);
     sel.removeAllRanges();
+  }
+
+  // 선택한 영역 또는 커서가 위치한 빈칸을 일반 텍스트로 복원
+  function unwrapSelectionCloze() {
+    const editor = document.getElementById('richEditor');
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+
+    const range = sel.getRangeAt(0);
+    let unwrapped = false;
+
+    // 1. 커서가 빈칸 내부에 있거나, 단일 빈칸을 선택한 경우
+    let node = range.commonAncestorContainer;
+    if (node.nodeType === Node.TEXT_NODE) node = node.parentElement;
+    const closestCloze = node && node.closest ? node.closest('.cloze-blank') : null;
+
+    if (closestCloze && editor.contains(closestCloze)) {
+      const textNode = document.createTextNode(closestCloze.textContent);
+      closestCloze.parentNode.replaceChild(textNode, closestCloze);
+      unwrapped = true;
+    } else {
+      // 2. 드래그 범위 안에 포함된 모든 빈칸을 일괄 해제
+      const allClozes = Array.from(editor.querySelectorAll('.cloze-blank'));
+      allClozes.forEach(el => {
+        if (sel.containsNode(el, true)) {
+          const textNode = document.createTextNode(el.textContent);
+          el.parentNode.replaceChild(textNode, el);
+          unwrapped = true;
+        }
+      });
+    }
+
+    if (!unwrapped) {
+      alert('해제할 빈칸을 클릭하거나 드래그한 뒤 눌러주세요.');
+    }
+    editor.focus();
   }
 
   function handleMediaUpload(event, type) {
@@ -1422,7 +1492,7 @@
     if (tempImageData) parts.push('🖼️ 이미지 첨부됨');
     if (tempAudioData) parts.push('🎧 오디오 첨부됨');
     document.getElementById('attachmentStatus').innerHTML = parts.length
-      ? `${parts.join(' / ')} <button class="btn btn-sm" onclick="clearAttachments()">첨부 제거</button>`
+      ? `${parts.join(' / ')} 첨부 제거`
       : '';
   }
 
@@ -1490,7 +1560,6 @@
     renderNotes();
   }
 
-  // 소제목(라벨) 관리
   function openLabelModal() {
     renderLabelManageList();
     document.getElementById('labelModal').classList.add('open');
@@ -1503,9 +1572,9 @@
       const row = document.createElement('div');
       row.className = 'manage-row';
       row.innerHTML = `
-        <input type="text" value="${escapeHTML(lbl.emoji)}" style="max-width:46px; text-align:center;" onchange="updateLabel('${lbl.id}', 'emoji', this.value)">
-        <input type="text" value="${escapeHTML(lbl.name)}" onchange="updateLabel('${lbl.id}', 'name', this.value)">
-        <button class="btn btn-sm btn-danger" onclick="deleteLabel('${lbl.id}')">삭제</button>
+        ${escapeHTML(lbl.emoji)}" style="max-width:46px; text-align:center;" onchange="updateLabel('${lbl.id}', 'emoji', this.value)">
+        ${escapeHTML(lbl.name)}" onchange="updateLabel('${lbl.id}', 'name', this.value)">
+        ${lbl.id}')">삭제
       `;
       list.appendChild(row);
     });
@@ -1519,7 +1588,7 @@
       renderNotes();
       if (document.getElementById('editorBox').style.display === 'block') {
         document.getElementById('noteLabelSelect').innerHTML = state.labels.map(l =>
-          `<option value="${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}</option>`
+          `${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}`
         ).join('');
       }
     }
@@ -1546,7 +1615,6 @@
     renderNotes();
   }
 
-  // JSON 백업 / 복원
   function openBackupModal() {
     document.getElementById('backupModal').classList.add('open');
   }
@@ -1599,11 +1667,11 @@
 
   function escapeHTML(str) {
     return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+      .replace(/&/g, '&')
+      .replace(/, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"')
+      .replace(/'/g, ''');
   }
 </script>
 </body>
