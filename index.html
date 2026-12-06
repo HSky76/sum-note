@@ -1751,18 +1751,13 @@
     const todayStr = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
     const modeLabel = mode === 'blank' ? '암기 테스트지' : '핵심 정리본';
 
-    const docHeader = el('div', { className: 'print-doc-header' }, [
+const docHeader = el('div', { className: 'print-doc-header' }, [
       el('div', {}, [
         el('div', {
           style: 'font-size:10pt; font-weight:700; color:' + (sub.color || '#3b82f6') + '; margin-bottom:2px;',
           text: '[' + sub.name + '] ' + modeLabel
         }),
         el('div', { className: 'print-doc-title', text: state.appTitle })
-      ]),
-      el('div', { className: 'print-doc-meta' }, [
-        '출력일: ' + todayStr,
-        el('br'),
-        '선택 페이지: ' + checkedPageIds.size + '개'
       ])
     ]);
     printArea.appendChild(docHeader);
