@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스마트 학습 정리노트 - 과목·단원·페이지 인덱스 & 암기</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 기본 고딕(Noto Sans KR), 명조(Noto Serif KR), 손글씨(Gaegu), 고정폭(JetBrains Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons 로드 -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* =========================================================
+           이북(E-book) 스타일 읽기 테마 CSS 변수 정의
+           ========================================================= */
+        :root, [data-theme="white"] {
+            --bg-app: #f8fafc;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --bg-hover: #e2e8f0;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --accent-color: #4f46e5;
+            --accent-soft: #eef2ff;
+            --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        }
+
+        [data-theme="sepia"] {
+            --bg-app: #efe8d5;
+            --bg-surface: #f7f2e4;
+            --bg-subtle: #e7dec6;
+            --bg-hover: #dcd1b4;
+            --text-primary: #3b2f24;
+            --text-secondary: #5c4b3b;
+            --text-muted: #8c7864;
+            --border-color: #dcd1b6;
+            --accent-color: #b45309;
+            --accent-soft: #fef3c7;
+            --card-shadow: 0 1px 3px rgba(59, 47, 36, 0.06);
+        }
+
+        [data-theme="dark"] {
+            --bg-app: #141417;
+            --bg-surface: #1e1e24;
+            --bg-subtle: #282830;
+            --bg-hover: #32323c;
+            --text-primary: #e4e4e7;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --border-color: #2e2e38;
+            --accent-color: #818cf8;
+            --accent-soft: rgba(99, 102, 241, 0.16);
+            --card-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .theme-surface {
+            background-color: var(--bg-surface);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .theme-subtle {
+            background-color: var(--bg-subtle);
+            border-color: var(--border-color);
+        }
+
+        .theme-border {
+            border-color: var(--border-color);
+        }
+
+        .theme-text-primary { color: var(--text-primary); }
+        .theme-text-secondary { color: var(--text-secondary); }
+        .theme-text-muted { color: var(--text-muted); }
+
+        /* 글자체 클래스 */
+        .font-gothic { font-family: 'Inter', 'Noto Sans KR', sans-serif; }
+        .font-serif-kr { font-family: 'Noto Serif KR', Georgia, serif; }
+        .font-handwriting { font-family: 'Gaegu', cursive, sans-serif; font-size: 1.12em; }
+        .font-mono-code { font-family: 'JetBrains Mono', monospace; font-size: 0.94em; }
+
+        /* 스크롤바 스타일 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.65); }
+
+        /* 암기 빈칸(가림막) 스타일 */
+        .cloze-blank {
+            display: inline-block;
+            padding: 0 7px;
+            margin: 0 2px;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.15s ease;
+            border: 1px dashed #6366f1;
+            vertical-align: baseline;
+        }
+        body.memorize-active .cloze-blank:not(.revealed) {
+            background-color: #4f46e5 !important;
+            color: transparent !important;
+            text-shadow: none !important;
+            position: relative;
+        }
+        body.memorize-active .cloze-blank:not(.revealed)::after {
+            content: '?';
+            color: #ffffff;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8em;
+            font-weight: 700;
+        }
+        body:not(.memorize-active) .cloze-blank,
+        .cloze-blank.revealed {
+            background-color: rgba(99, 102, 241, 0.14);
+            color: var(--accent-color);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+        }
+
+        /* 리치 텍스트 에디터 및 노트 본문 계층(개요) 스타일 */
+        .rich-content ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin: 0.35rem 0;
+        }
+        .rich-content ul ul {
+            list-style-type: circle;
+        }
+        .rich-content ul ul ul {
+            list-style-type: square;
+        }
+        .rich-content ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+            margin: 0.35rem 0;
+        }
+        .rich-content li {
+            margin: 0.2rem 0;
+        }
+        .rich-content blockquote {
+            border-left: 3px solid var(--accent-color);
+            padding-left: 0.85rem;
+            margin: 0.4rem 0;
+            color: var(--text-secondary);
+        }
+        .rich-content a {
+            color: #2563eb;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            word-break: break-all;
+            font-weight: 500;
+        }
+        [data-theme="dark"] .rich-content a {
+            color: #60a5fa;
+        }
+
+        /* 에디터 플레이스홀더 */
+        #richEditorArea:empty:before {
+            content: attr(data-placeholder);
+            color: var(--text-muted);
+            pointer-events: none;
+            display: block;
+        }
+
+        /* 다크모드에서 형광펜 글자 가독성 보정 */
+        [data-theme="dark"] .rich-content span[style*="background-color"] {
+            color: #1e293b !important;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden memorize-active" data-theme="white">
+
+    <!-- =====================================================================
+         1. 상단 글로벌 헤더 (앱 타이틀, 검색, 암기 토글, 이북 읽기 테마, 백업)
+         ===================================================================== -->
+    <header class="theme-surface border-b px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shrink-0 z-20">
+        <div class="flex items-center gap-2">
+            <!-- 모바일/태블릿 사이드바 토글 -->
+            <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl hover:bg-slate-500/10" title="목차 열기">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <i data-lucide="book-open-check" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-bold tracking-tight leading-none">스마트 학습 정리노트</h1>
+                    <p class="text-[11px] theme-text-muted hidden sm:block mt-0.5">과목 · 단원 · 페이지 · 개요 암기</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 우측 도구 모음 -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- 검색창 (데스크톱) -->
+            <div class="relative hidden md:block w-48 lg:w-60">
+                <i data-lucide="search" class="w-3.5 h-3.5 theme-text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="globalSearchInput" placeholder="현재 과목 노트 검색..."
+                    class="w-full pl-8 pr-3 py-1.5 text-xs theme-subtle border rounded-xl outline-none focus:border-indigo-500 transition">
+            </div>
+
+            <!-- 이북(E-book) 읽기 테마 선택기 -->
+            <div class="flex items-center p-0.5 rounded-xl theme-subtle border" title="이북 읽기 바탕색 테마">
+                <button type="button" data-set-theme="white" class="theme-switch-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition" title="화이트 테마">
+                    화이트
+                </button>
+                <button type="button" data-set-theme="sepia" class="theme-switch-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition" title="미색 세피아 테마">
+                    미색
+                </button>
+                <button type="button" data-set-theme="dark" class="theme-switch-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition" title="다크 테마">
+                    다크
+                </button>
+            </div>
+
+            <!-- 전체 암기 가림막 토글 -->
+            <button id="memorizeToggleBtn" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-indigo-600 text-white border-indigo-600 shadow-sm" title="빈칸 암기 가림막 일괄 전환">
+                <i data-lucide="eye-off" id="memorizeIcon" class="w-3.5 h-3.5"></i>
+                <span id="memorizeLabel" class="hidden sm:inline">암기 가리기</span>
+            </button>
+
+            <!-- JSON 백업 및 복원 (PC ↔ 아이패드 연동용) -->
+            <button id="backupModalBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold theme-surface border hover:bg-slate-500/10 transition" title="JSON 파일 백업 및 복원 (PC ↔ 아이패드 동기화)">
+                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-indigo-500"></i>
+                <span class="hidden md:inline">백업/동기화</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. 상단 과목 탭 바 (국어, 영어, 수학, 한국사, 과학, 사회 + 추가/수정)
+         ===================================================================== -->
+    <nav class="theme-surface border-b px-3 sm:px-5 py-2 flex items-center gap-2 overflow-x-auto shrink-0 z-10">
+        <div id="subjectTabsContainer" class="flex items-center gap-1.5">
+            <!-- JS 렌더링 -->
+        </div>
+        <button id="addSubjectBtn" class="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-medium theme-text-secondary hover:text-indigo-500 border border-dashed theme-border shrink-0 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>과목 추가</span>
+        </button>
+    </nav>
+
+    <!-- 모바일 검색바 -->
+    <div class="md:hidden theme-subtle border-b px-3 py-1.5 shrink-0">
+        <div class="relative w-full">
+            <i data-lucide="search" class="w-3.5 h-3.5 theme-text-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="mobileSearchInput" placeholder="현재 과목 노트 제목·내용 검색..."
+                class="w-full pl-8 pr-3 py-1.5 text-xs theme-surface border rounded-xl outline-none focus:border-indigo-500">
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         3. 메인 작업 공간 (좌측 단원·페이지 계층 트리 + 우측 페이지 탭 및 노트)
+         ===================================================================== -->
+    <div class="flex-1 flex overflow-hidden relative">
+
+        <!-- 모바일 사이드바 백드롭 -->
+        <div id="sidebarBackdrop" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+
+        <!-- 좌측: 단원 및 세부 페이지 계층 트리 사이드바 -->
+        <aside id="unitSidebar" class="fixed lg:static inset-y-0 left-0 w-72 theme-surface border-r flex flex-col z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+            <!-- 현재 과목 헤더 -->
+            <div class="px-4 py-3 border-b theme-border flex items-center justify-between">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="sidebarSubjectDot" class="w-3 h-3 rounded-full shrink-0"></span>
+                    <h2 id="sidebarSubjectTitle" class="font-bold truncate text-sm sm:text-base">국어</h2>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button id="editCurrentSubjectBtn" class="p-1.5 rounded-lg theme-text-muted hover:text-indigo-500 hover:bg-slate-500/10" title="과목 이름/색상 설정">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i>
+                    </button>
+                    <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg theme-text-muted hover:bg-slate-500/10">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 단원 목차 컨트롤 바 -->
+            <div class="px-4 pt-3 pb-2 flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">단원 · 페이지 인덱스</span>
+                <button id="addChapterBtn" class="flex items-center gap-1 text-xs font-semibold text-indigo-600 bg-indigo-500/10 hover:bg-indigo-500/20 px-2.5 py-1 rounded-lg transition">
+                    <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+                    <span>단원 추가</span>
+                </button>
+            </div>
+
+            <!-- 단원 > 세부 페이지 아코디언 트리 목록 -->
+            <div id="chapterTreeContainer" class="flex-1 overflow-y-auto px-2.5 py-1 space-y-1.5">
+                <!-- JS 렌더링 -->
+            </div>
+
+            <!-- 하단 요약 및 소제목(라벨) 관리 버튼 -->
+            <div class="p-3 border-t theme-border theme-subtle flex items-center justify-between text-xs">
+                <span id="sidebarStatsText" class="theme-text-muted">단원 0 · 페이지 0</span>
+                <button id="manageLabelsBtn" class="flex items-center gap-1 font-semibold text-indigo-600 hover:underline">
+                    <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+                    <span>소제목 설정</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- 우측: 세부 페이지 탭 바 + 정리 노트 카드 영역 -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+
+            <!-- 상단 세부 페이지 퀵 전환 탭 바 ([ 1-1 ] [ 1-2 ] [ + 페이지 추가 ]) -->
+            <div id="pageTabBar" class="theme-surface border-b px-3 sm:px-6 py-2 flex items-center gap-1.5 overflow-x-auto shrink-0">
+                <span id="currentChapterBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg theme-subtle theme-text-secondary shrink-0 mr-1">
+                    1단원
+                </span>
+                <div id="pageTabsContainer" class="flex items-center gap-1.5">
+                    <!-- JS로 세부 페이지 탭 렌더링 -->
+                </div>
+                <button id="addPageTabBtn" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-indigo-600 hover:bg-indigo-500/10 border border-dashed border-indigo-400/50 shrink-0 transition">
+                    <i data-lucide="file-plus" class="w-3.5 h-3.5"></i>
+                    <span>페이지 추가</span>
+                </button>
+            </div>
+
+            <!-- 현재 페이지 타이틀 및 액션 바 -->
+            <div class="theme-surface border-b px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 text-xs theme-text-muted mb-0.5">
+                        <span id="breadcrumbSubject" class="font-semibold">국어</span>
+                        <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                        <span id="breadcrumbChapter" class="truncate">1단원</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <h2 id="currentPageTitle" class="text-base sm:text-xl font-bold truncate">1-1 개념 정리</h2>
+                        <button id="editCurrentPageBtn" class="p-1 rounded-lg theme-text-muted hover:text-indigo-500 hover:bg-slate-500/10 shrink-0" title="현재 페이지 이름 수정">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 소제목 필터 & 새 노트 작성 버튼 -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <select id="labelFilterSelect" class="text-xs sm:text-sm theme-subtle border rounded-xl px-2.5 py-2 outline-none focus:border-indigo-500">
+                        <option value="all">전체 소제목 보기</option>
+                        <!-- JS로 사용자 정의 소제목 옵션 렌더링 -->
+                    </select>
+
+                    <button id="openNoteEditorBtn" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition">
+                        <i data-lucide="pen-square" class="w-4 h-4"></i>
+                        <span>새 노트 작성</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 노트 카드 스크롤 영역 -->
+            <div id="notesScrollArea" class="flex-1 overflow-y-auto p-4 sm:p-7">
+                <div id="notesListContainer" class="max-w-4xl mx-auto space-y-4 pb-16">
+                    <!-- JS로 노트 카드 렌더링 -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- =====================================================================
+         모달 1: 리치 텍스트 & 개요 층위 노트 작성/수정 모달
+         ===================================================================== -->
+    <div id="noteEditorModal" class="fixed inset-0 bg-black/55 z-50 hidden flex items-center justify-center p-2 sm:p-4">
+        <div class="theme-surface border rounded-2xl shadow-2xl w-full max-w-3xl max-h-[94vh] flex flex-col overflow-hidden">
+            <!-- 모달 헤더 -->
+            <div class="px-5 py-3.5 border-b theme-border flex items-center justify-between shrink-0">
+                <h3 id="noteModalTitle" class="font-bold text-base sm:text-lg">새 학습 노트 작성</h3>
+                <button type="button" class="close-modal-btn p-1.5 rounded-xl theme-text-muted hover:bg-slate-500/10">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- 폼 영역 -->
+            <form id="noteForm" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5">
+                <input type="hidden" id="editNoteId">
+
+                <!-- 상단: 소제목(라벨) 선택 & 노트 제목 -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-semibold theme-text-secondary">소제목 분류</label>
+                            <button type="button" id="quickManageLabelsBtn" class="text-[11px] text-indigo-500 hover:underline font-medium">+ 소제목 관리</button>
+                        </div>
+                        <select id="noteLabelSelect" class="w-full px-3 py-2 text-sm theme-subtle border rounded-xl outline-none focus:border-indigo-500">
+                            <!-- JS 렌더링 -->
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold theme-text-secondary mb-1">노트 제목 / 핵심 주제</label>
+                        <input type="text" id="noteTitleInput" required placeholder="예: 반어법과 역설법의 결정적 차이점"
+                            class="w-full px-3 py-2 text-sm theme-subtle border rounded-xl outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <!-- 리치 텍스트 서식 툴바 (글꼴, 크기, 굵기/기울임/밑줄, 글자색, 형광펜, 개요 층위, 빈칸, 링크) -->
+                <div class="border theme-border rounded-xl overflow-hidden">
+                    <div class="theme-subtle border-b theme-border p-2 flex flex-wrap items-center gap-1.5">
+                        <!-- 1. 글꼴(글자체) 선택 -->
+                        <select id="toolbarFontFamily" class="text-xs theme-surface border rounded-lg px-2 py-1.5 outline-none" title="글자체 변경">
+                            <option value="font-gothic">기본 고딕체</option>
+                            <option value="font-serif-kr">명조체 (정독용)</option>
+                            <option value="font-handwriting">손글씨체</option>
+                            <option value="font-mono-code">고정폭 (수식/코드)</option>
+                        </select>
+
+                        <!-- 2. 글자 크기 선택 -->
+                        <select id="toolbarFontSize" class="text-xs theme-surface border rounded-lg px-2 py-1.5 outline-none" title="글자 크기">
+                            <option value="2">작게</option>
+                            <option value="3" selected>보통 크기</option>
+                            <option value="4">크게</option>
+                            <option value="5">제목 크기</option>
+                        </select>
+
+                        <div class="h-4 w-px bg-slate-400/30 mx-0.5"></div>
+
+                        <!-- 3. 굵기, 기울임, 밑줄 -->
+                        <button type="button" data-cmd="bold" class="editor-cmd-btn p-1.5 rounded-lg hover:bg-slate-500/15 font-bold text-xs" title="굵게 (Ctrl+B)">
+                            <i data-lucide="bold" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" data-cmd="italic" class="editor-cmd-btn p-1.5 rounded-lg hover:bg-slate-500/15 text-xs" title="기울임 (Ctrl+I)">
+                            <i data-lucide="italic" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" data-cmd="underline" class="editor-cmd-btn p-1.5 rounded-lg hover:bg-slate-500/15 text-xs" title="밑줄 (Ctrl+U)">
+                            <i data-lucide="underline" class="w-3.5 h-3.5"></i>
+                        </button>
+
+                        <div class="h-4 w-px bg-slate-400/30 mx-0.5"></div>
+
+                        <!-- 4. 글자색 팔레트 -->
+                        <div class="flex items-center gap-1 px-1" title="글자색">
+                            <span class="text-[11px] theme-text-muted mr-0.5">글자</span>
+                            <button type="button" data-forecolor="#e11d48" class="forecolor-btn w-4 h-4 rounded-full bg-rose-600 border border-white shadow-sm" title="빨강 글씨"></button>
+                            <button type="button" data-forecolor="#2563eb" class="forecolor-btn w-4 h-4 rounded-full bg-blue-600 border border-white shadow-sm" title="파랑 글씨"></button>
+                            <button type="button" data-forecolor="#059669" class="forecolor-btn w-4 h-4 rounded-full bg-emerald-600 border border-white shadow-sm" title="초록 글씨"></button>
+                            <button type="button" data-forecolor="inherit" class="forecolor-btn w-4 h-4 rounded-full bg-slate-700 border border-white shadow-sm text-[9px] text-white flex items-center justify-center" title="기본 글자색">↺</button>
+                        </div>
+
+                        <!-- 5. 형광펜(하이라이트) 팔레트 -->
+                        <div class="flex items-center gap-1 px-1" title="형광펜 하이라이트">
+                            <span class="text-[11px] theme-text-muted mr-0.5">형광펜</span>
+                            <button type="button" data-hilite="#fef08a" class="hilite-btn w-4 h-4 rounded bg-yellow-200 border border-yellow-400" title="노란 형광펜"></button>
+                            <button type="button" data-hilite="#bbf7d0" class="hilite-btn w-4 h-4 rounded bg-green-200 border border-green-400" title="연두 형광펜"></button>
+                            <button type="button" data-hilite="#fbcfe8" class="hilite-btn w-4 h-4 rounded bg-pink-200 border border-pink-400" title="분홍 형광펜"></button>
+                            <button type="button" data-hilite="#bae6fd" class="hilite-btn w-4 h-4 rounded bg-sky-200 border border-sky-400" title="하늘 형광펜"></button>
+                            <button type="button" data-hilite="transparent" class="hilite-btn px-1 h-4 rounded theme-surface border text-[9px] flex items-center justify-center" title="형광펜 지우기">✕</button>
+                        </div>
+
+                        <div class="h-4 w-px bg-slate-400/30 mx-0.5"></div>
+
+                        <!-- 6. 개요 층위 (글머리 기호, 번호 목록, 들여쓰기, 내어쓰기) -->
+                        <button type="button" data-cmd="insertUnorderedList" class="editor-cmd-btn p-1.5 rounded-lg hover:bg-slate-500/15" title="글머리 기호 목록">
+                            <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" data-cmd="insertOrderedList" class="editor-cmd-btn p-1.5 rounded-lg hover:bg-slate-500/15" title="번호 매기기 목록">
+                            <i data-lucide="list-ordered" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" data-cmd="indent" class="editor-cmd-btn p-1.5 rounded-lg hover:bg-slate-500/15" title="층위 들여쓰기 (Tab)">
+                            <i data-lucide="indent" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" data-cmd="outdent" class="editor-cmd-btn p-1.5 rounded-lg hover:bg-slate-500/15" title="층위 내어쓰기 (Shift+Tab)">
+                            <i data-lucide="outdent" class="w-3.5 h-3.5"></i>
+                        </button>
+
+                        <div class="h-4 w-px bg-slate-400/30 mx-0.5"></div>
+
+                        <!-- 7. 암기 빈칸화 & 하이퍼링크 삽입 -->
+                        <button type="button" id="makeClozeBtn" class="flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition" title="드래그한 글자를 암기 빈칸으로 만들기">
+                            <i data-lucide="eye-off" class="w-3 h-3"></i>
+                            <span>빈칸 암기화</span>
+                        </button>
+                        <button type="button" id="openLinkSubBoxBtn" class="flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition" title="하이퍼링크 삽입">
+                            <i data-lucide="link" class="w-3 h-3"></i>
+                            <span>링크</span>
+                        </button>
+                    </div>
+
+                    <!-- 하이퍼링크 삽입 서브 입력바 -->
+                    <div id="linkSubBox" class="hidden p-2.5 bg-blue-500/10 border-b theme-border flex flex-wrap items-center gap-2">
+                        <input type="text" id="linkTextInput" placeholder="링크 표시 이름 (예: 개념 강의 영상)" class="flex-1 min-w-[140px] px-2.5 py-1.5 text-xs theme-surface border rounded-lg outline-none">
+                        <input type="url" id="linkUrlInput" placeholder="https://..." class="flex-1 min-w-[160px] px-2.5 py-1.5 text-xs theme-surface border rounded-lg outline-none">
+                        <button type="button" id="insertLinkConfirmBtn" class="px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700">삽입</button>
+                        <button type="button" id="cancelLinkSubBoxBtn" class="px-2 py-1.5 text-xs theme-text-muted hover:underline">닫기</button>
+                    </div>
+
+                    <!-- ContentEditable 본문 작성 영역 -->
+                    <div id="richEditorArea" contenteditable="true"
+                        data-placeholder="공부하며 깨달은 점이나 암기할 내용을 자유롭게 정리하세요. (Tab 키로 개요 층위 들여쓰기, {{정답}} 입력 또는 드래그 후 '빈칸 암기화' 클릭)"
+                        class="rich-content font-gothic min-h-[210px] max-h-[340px] overflow-y-auto p-4 text-sm sm:text-[15px] leading-relaxed outline-none"></div>
+                </div>
+
+                <!-- 미디어 첨부 (이미지 & 오디오) -->
+                <div class="pt-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="flex items-center gap-1.5 px-3 py-1.5 theme-subtle hover:opacity-80 border rounded-xl text-xs font-semibold cursor-pointer transition">
+                            <i data-lucide="image-plus" class="w-4 h-4 text-emerald-500"></i>
+                            <span>이미지 첨부</span>
+                            <input type="file" id="imageFileInput" accept="image/*" multiple class="hidden">
+                        </label>
+                        <label class="flex items-center gap-1.5 px-3 py-1.5 theme-subtle hover:opacity-80 border rounded-xl text-xs font-semibold cursor-pointer transition">
+                            <i data-lucide="headphones" class="w-4 h-4 text-amber-500"></i>
+                            <span>오디오(MP3/M4A) 첨부</span>
+                            <input type="file" id="audioFileInput" accept="audio/*" multiple class="hidden">
+                        </label>
+                        <span class="text-[11px] theme-text-muted">IndexedDB 대용량 저장 지원</span>
+                    </div>
+
+                    <!-- 첨부파일 미리보기 그리드 -->
+                    <div id="attachmentPreviewList" class="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <!-- JS 렌더링 -->
+                    </div>
+                </div>
+            </form>
+
+            <!-- 모달 푸터 -->
+            <div class="px-5 py-3 border-t theme-border theme-subtle flex items-center justify-end gap-2 shrink-0">
+                <button type="button" class="close-modal-btn px-4 py-2 text-xs sm:text-sm font-semibold theme-text-secondary hover:bg-slate-500/10 rounded-xl">취소</button>
+                <button type="submit" form="noteForm" class="px-5 py-2 text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm">노트 저장</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         모달 2: 소제목(라벨) 자유 추가·수정·삭제 관리 모달
+         ===================================================================== -->
+    <div id="labelManagerModal" class="fixed inset-0 bg-black/55 z-50 hidden flex items-center justify-center p-4">
+        <div class="theme-surface border rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-5 py-3.5 border-b theme-border flex items-center justify-between">
+                <h3 class="font-bold text-base">소제목(분류 라벨) 설정</h3>
+                <button type="button" class="close-modal-btn p-1 rounded-lg theme-text-muted hover:bg-slate-500/10">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <!-- 새 소제목 추가 폼 -->
+                <form id="addLabelForm" class="flex items-center gap-2">
+                    <input type="text" id="newLabelEmoji" value="📌" maxlength="4" class="w-12 text-center px-2 py-2 text-sm theme-subtle border rounded-xl outline-none" title="이모지 아이콘">
+                    <input type="text" id="newLabelName" required placeholder="새 소제목 (예: 심화 개념, 암기 공식)" class="flex-1 px-3 py-2 text-sm theme-subtle border rounded-xl outline-none focus:border-indigo-500">
+                    <button type="submit" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shrink-0">추가</button>
+                </form>
+
+                <!-- 기존 소제목 목록 (수정/삭제) -->
+                <div id="labelManageList" class="max-h-64 overflow-y-auto space-y-2">
+                    <!-- JS 렌더링 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         모달 3: 과목 추가/수정 모달
+         ===================================================================== -->
+    <div id="subjectModal" class="fixed inset-0 bg-black/55 z-50 hidden flex items-center justify-center p-4">
+        <div class="theme-surface border rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-5 py-3.5 border-b theme-border flex items-center justify-between">
+                <h3 id="subjectModalTitle" class="font-bold text-base">과목 설정</h3>
+                <button type="button" class="close-modal-btn p-1 rounded-lg theme-text-muted hover:bg-slate-500/10">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="subjectForm" class="p-5 space-y-4">
+                <input type="hidden" id="editSubjectId">
+                <div>
+                    <label class="block text-xs font-semibold theme-text-secondary mb-1">과목 이름</label>
+                    <input type="text" id="subjectNameInput" required placeholder="예: 물리학, 세계사, 제2외국어"
+                        class="w-full px-3 py-2 text-sm theme-subtle border rounded-xl outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold theme-text-secondary mb-1.5">구분 색상</label>
+                    <div id="colorPalette" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div class="pt-2 flex items-center justify-between">
+                    <button type="button" id="deleteSubjectBtn" class="hidden px-3 py-2 text-xs font-semibold text-rose-500 hover:bg-rose-500/10 rounded-xl">과목 삭제</button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" class="close-modal-btn px-4 py-2 text-xs font-semibold theme-text-secondary hover:bg-slate-500/10 rounded-xl">취소</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl">저장</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         모달 4: 단원 또는 세부 페이지 이름 입력 모달
+         ===================================================================== -->
+    <div id="hierarchyModal" class="fixed inset-0 bg-black/55 z-50 hidden flex items-center justify-center p-4">
+        <div class="theme-surface border rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-5 py-3.5 border-b theme-border flex items-center justify-between">
+                <h3 id="hierarchyModalTitle" class="font-bold text-base">새 단원 추가</h3>
+                <button type="button" class="close-modal-btn p-1 rounded-lg theme-text-muted hover:bg-slate-500/10">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="hierarchyForm" class="p-5 space-y-4">
+                <input type="hidden" id="hierarchyType"> <!-- 'chapter' 또는 'page' -->
+                <input type="hidden" id="hierarchyTargetId"> <!-- 수정 시 대상 ID -->
+                <input type="hidden" id="hierarchyParentChapterId"> <!-- 페이지 추가 시 부모 단원 ID -->
+                <div>
+                    <label id="hierarchyInputLabel" class="block text-xs font-semibold theme-text-secondary mb-1">이름</label>
+                    <input type="text" id="hierarchyTitleInput" required placeholder="예: 1단원. 문학의 이해"
+                        class="w-full px-3 py-2 text-sm theme-subtle border rounded-xl outline-none focus:border-indigo-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" class="close-modal-btn px-4 py-2 text-xs font-semibold theme-text-secondary hover:bg-slate-500/10 rounded-xl">취소</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl">저장</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         모달 5: 이미지 원본 확대 라이트박스
+         ===================================================================== -->
+    <div id="imageLightboxModal" class="fixed inset-0 bg-black/90 z-50 hidden flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-4xl flex items-center justify-between text-white mb-3">
+            <span id="lightboxCaption" class="text-sm font-medium truncate">이미지 미리보기</span>
+            <button type="button" class="close-modal-btn p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <img id="lightboxImg" src="" alt="확대 이미지" class="max-w-full max-h-[82vh] rounded-xl object-contain shadow-2xl">
+    </div>
+
+    <!-- =====================================================================
+         모달 6: PC ↔ 아이패드 JSON 백업 및 복원 모달
+         ===================================================================== -->
+    <div id="backupModal" class="fixed inset-0 bg-black/55 z-50 hidden flex items-center justify-center p-4">
+        <div class="theme-surface border rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+            <div class="px-5 py-3.5 border-b theme-border flex items-center justify-between">
+                <h3 class="font-bold text-base">PC ↔ 아이패드 데이터 백업·동기화</h3>
+                <button type="button" class="close-modal-btn p-1 rounded-lg theme-text-muted hover:bg-slate-500/10">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs sm:text-sm theme-text-secondary">
+                <p class="leading-relaxed">
+                    작성한 모든 과목, 단원, 세부 페이지, 소제목, 노트 및 첨부된 이미지·오디오 파일을 하나의 <b>JSON 백업 파일</b>로 내보내거나 불러올 수 있습니다.
+                </p>
+                <div class="p-3.5 rounded-xl theme-subtle border space-y-2.5">
+                    <button id="exportDataBtn" class="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl transition">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>전체 노트 JSON 파일로 저장 (내보내기)</span>
+                    </button>
+                    <label class="w-full flex items-center justify-center gap-2 py-2.5 px-4 theme-surface hover:opacity-90 border font-semibold rounded-xl cursor-pointer transition">
+                        <i data-lucide="upload" class="w-4 h-4 text-indigo-500"></i>
+                        <span>JSON 백업 파일 불러오기 (덮어쓰기)</span>
+                        <input type="file" id="importDataInput" accept=".json" class="hidden">
+                    </label>
+                </div>
+                <p class="text-[11px] theme-text-muted leading-normal">
+                    💡 <b>활용 팁:</b> iCloud Drive나 Google Drive 폴더에 JSON 파일을 저장해 두면 PC와 아이패드에서 언제든 이어서 보고 수정할 수 있습니다.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         커스텀 확인 대화상자 (confirm 대체)
+         ===================================================================== -->
+    <div id="confirmDialogModal" class="fixed inset-0 bg-black/55 z-50 hidden flex items-center justify-center p-4">
+        <div class="theme-surface border rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4">
+            <h4 id="confirmDialogTitle" class="font-bold text-base">확인</h4>
+            <p id="confirmDialogMessage" class="text-sm theme-text-secondary leading-relaxed"></p>
+            <div class="flex justify-end gap-2 pt-1">
+                <button id="confirmCancelBtn" class="px-4 py-2 text-xs font-semibold theme-text-secondary hover:bg-slate-500/10 rounded-xl">취소</button>
+                <button id="confirmOkBtn" class="px-4 py-2 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 알림 컨테이너 -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. IndexedDB 대용량 스토리지 매니저
+         * ============================================================================
+         */
+        const DB_NAME = 'SmartStudyNoteDB_v2';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'notebookStore';
+        const STATE_KEY = 'fullNotebookState';
+
+        const StorageManager = {
+            db: null,
+            async init() {
+                return new Promise((resolve, reject) => {
+                    const req = indexedDB.open(DB_NAME, DB_VERSION);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(STORE_NAME)) {
+                            db.createObjectStore(STORE_NAME);
+                        }
+                    };
+                    req.onsuccess = (e) => {
+                        this.db = e.target.result;
+                        resolve(this.db);
+                    };
+                    req.onerror = (e) => reject(e.target.error);
+                });
+            },
+            async load() {
+                if (!this.db) await this.init();
+                return new Promise((resolve, reject) => {
+                    const tx = this.db.transaction(STORE_NAME, 'readonly');
+                    const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
+                });
+            },
+            async save(data) {
+                if (!this.db) await this.init();
+                return new Promise((resolve, reject) => {
+                    const tx = this.db.transaction(STORE_NAME, 'readwrite');
+                    const req = tx.objectStore(STORE_NAME).put(data, STATE_KEY);
+                    req.onsuccess = () => resolve();
+                    req.onerror = () => reject(req.error);
+                });
+            }
+        };
+
+        /**
+         * ============================================================================
+         * 2. 초기 데이터 구조 및 기본값 정의
+         * ============================================================================
+         */
+        const SUBJECT_COLORS = [
+            { name: '로즈', hex: '#e11d48' },
+            { name: '스카이', hex: '#0284c7' },
+            { name: '인디고', hex: '#4f46e5' },
+            { name: '앰버', hex: '#d97706' },
+            { name: '에메랄드', hex: '#059669' },
+            { name: '바이올렛', hex: '#7c3aed' },
+            { name: '슬레이트', hex: '#475569' }
+        ];
+
+        function createInitialState() {
+            const subjects = [
+                { id: 'sub_kor', name: '국어', color: '#e11d48' },
+                { id: 'sub_eng', name: '영어', color: '#0284c7' },
+                { id: 'sub_math', name: '수학', color: '#4f46e5' },
+                { id: 'sub_hist', name: '한국사', color: '#d97706' },
+                { id: 'sub_sci', name: '과학', color: '#059669' },
+                { id: 'sub_soc', name: '사회', color: '#7c3aed' }
+            ];
+
+            const chapters = [
+                { id: 'ch_kor_1', subjectId: 'sub_kor', title: '1단원. 문학의 표현과 갈래', order: 0, expanded: true },
+                { id: 'ch_kor_2', subjectId: 'sub_kor', title: '2단원. 비문학 독해 원리', order: 1, expanded: false },
+                { id: 'ch_eng_1', subjectId: 'sub_eng', title: '1단원. 핵심 구문과 시제', order: 0, expanded: true },
+                { id: 'ch_math_1', subjectId: 'sub_math', title: '1단원. 함수와 극한', order: 0, expanded: true },
+                { id: 'ch_hist_1', subjectId: 'sub_hist', title: '1단원. 선사 시대와 국가의 형성', order: 0, expanded: true },
+                { id: 'ch_sci_1', subjectId: 'sub_sci', title: '1단원. 물질의 규칙성과 결합', order: 0, expanded: true },
+                { id: 'ch_soc_1', subjectId: 'sub_soc', title: '1단원. 인권 보장과 헌법', order: 0, expanded: true }
+            ];
+
+            const pages = [
+                { id: 'pg_kor_1_1', chapterId: 'ch_kor_1', title: '1-1 표현법 개념 정리', order: 0 },
+                { id: 'pg_kor_1_2', chapterId: 'ch_kor_1', title: '1-2 고전시가 필수 어휘', order: 1 },
+                { id: 'pg_kor_2_1', chapterId: 'ch_kor_2', title: '2-1 구조적 독해법', order: 0 },
+                { id: 'pg_eng_1_1', chapterId: 'ch_eng_1', title: '1-1 완료시제 핵심', order: 0 },
+                { id: 'pg_math_1_1', chapterId: 'ch_math_1', title: '1-1 극한의 성질', order: 0 },
+                { id: 'pg_hist_1_1', chapterId: 'ch_hist_1', title: '1-1 구석기·신석기 비교', order: 0 },
+                { id: 'pg_sci_1_1', chapterId: 'ch_sci_1', title: '1-1 주기율표와 이온결합', order: 0 },
+                { id: 'pg_soc_1_1', chapterId: 'ch_soc_1', title: '1-1 기본권의 종류', order: 0 }
+            ];
+
+            const labels = [
+                { id: 'lbl_insight', emoji: '💡', name: '깨달은 점 / 핵심 개념' },
+                { id: 'lbl_memorize', emoji: '📌', name: '필수 암기 내용' },
+                { id: 'lbl_mistake', emoji: '❓', name: '오답 · 주의할 점' }
+            ];
+
+            const notes = [
+                {
+                    id: 'note_init_1',
+                    pageId: 'pg_kor_1_1',
+                    labelId: 'lbl_insight',
+                    title: '반어법과 역설법의 결정적 구분 기준',
+                    fontClass: 'font-gothic',
+                    htmlContent: `
+                        <ul>
+                            <li><b>핵심 원리:</b> 겉으로 드러난 표현만 보지 말고 <span style="background-color: #fef08a;">문장 자체에 논리적 모순이 있는지</span> 먼저 확인한다.
+                                <ul>
+                                    <li><span class="cloze-blank">반어법</span>: 실제 마음과 반대로 표현함 (상황을 파악해야 알 수 있음)</li>
+                                    <li><span class="cloze-blank">역설법</span>: 말 자체에 모순이 담겨 있으나 그 속에 진실을 담음 (예: <i>"찬란한 슬픔의 봄"</i>)</li>
+                                </ul>
+                            </li>
+                            <li>참고 자료: <a href="https://stdict.korean.go.kr" target="_blank" rel="noopener noreferrer">표준국어대사전 바로가기</a></li>
+                        </ul>
+                    `,
+                    attachments: [],
+                    order: 0,
+                    updatedAt: Date.now()
+                },
+                {
+                    id: 'note_init_2',
+                    pageId: 'pg_kor_1_2',
+                    labelId: 'lbl_memorize',
+                    title: '고전시가 해독 필수 기초 어휘',
+                    fontClass: 'font-serif-kr',
+                    htmlContent: `
+                        <ol>
+                            <li><b>어리다</b> = <span class="cloze-blank">어리석다</span> (현대어의 '나이가 적다'가 아님에 주의!)</li>
+                            <li><b>녀다 / 가다</b> = <span class="cloze-blank">살아가다, 지내다</span></li>
+                            <li><b>괴다</b> = <span class="cloze-blank">사랑하다</span></li>
+                        </ol>
+                    `,
+                    attachments: [],
+                    order: 0,
+                    updatedAt: Date.now() - 5000
+                }
+            ];
+
+            return {
+                subjects,
+                chapters,
+                pages,
+                labels,
+                notes,
+                selectedSubjectId: 'sub_kor',
+                selectedChapterId: 'ch_kor_1',
+                selectedPageId: 'pg_kor_1_1',
+                readingTheme: 'white' // 'white' | 'sepia' | 'dark'
+            };
+        }
+
+        // 런타임 전역 상태
+        let appState = null;
+        let isMemorizeMode = true;
+        let searchQuery = '';
+        let labelFilter = 'all';
+        let tempAttachments = [];
+        let selectedSubjectColor = SUBJECT_COLORS[0].hex;
+        let savedEditorSelection = null;
+
+        /**
+         * ============================================================================
+         * 3. 유틸리티 함수 (토스트, 커스텀 컨펌, 테마 적용, 선택 영역 저장/복원)
+         * ============================================================================
+         */
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : (type === 'success' ? 'bg-emerald-600' : 'bg-slate-800');
+            el.className = `${bg} text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg transition-opacity duration-200`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 200);
+            }, 2500);
+        }
+
+        function showConfirm(title, message) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('confirmDialogModal');
+                document.getElementById('confirmDialogTitle').textContent = title;
+                document.getElementById('confirmDialogMessage').textContent = message;
+                modal.classList.remove('hidden');
+
+                const cleanup = (res) => {
+                    modal.classList.add('hidden');
+                    okBtn.removeEventListener('click', onOk);
+                    cancelBtn.removeEventListener('click', onCancel);
+                    resolve(res);
+                };
+                const onOk = () => cleanup(true);
+                const onCancel = () => cleanup(false);
+
+                const okBtn = document.getElementById('confirmOkBtn');
+                const cancelBtn = document.getElementById('confirmCancelBtn');
+                okBtn.addEventListener('click', onOk);
+                cancelBtn.addEventListener('click', onCancel);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        async function persistState() {
+            try {
+                await StorageManager.save(appState);
+            } catch (e) {
+                console.error(e);
+                showToast('저장 중 오류가 발생했습니다.', 'error');
+            }
+        }
+
+        function applyReadingTheme(themeName) {
+            appState.readingTheme = themeName;
+            document.body.setAttribute('data-theme', themeName);
+            document.querySelectorAll('.theme-switch-btn').forEach((btn) => {
+                const isActive = btn.dataset.setTheme === themeName;
+                if (isActive) {
+                    btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+                } else {
+                    btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+                }
+            });
+        }
+
+        // 에디터 선택 영역 저장/복원 (툴바 버튼 클릭 시 포커스 유실 방지)
+        function saveSelection() {
+            const sel = window.getSelection();
+            if (sel.rangeCount > 0) {
+                const range = sel.getRangeAt(0);
+                const editor = document.getElementById('richEditorArea');
+                if (editor.contains(range.commonAncestorContainer)) {
+                    savedEditorSelection = range.cloneRange();
+                }
+            }
+        }
+
+        function restoreSelection() {
+            const editor = document.getElementById('richEditorArea');
+            editor.focus();
+            if (savedEditorSelection) {
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(savedEditorSelection);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 4. 핵심 UI 렌더링 (과목 탭, 좌측 단원·페이지 트리, 상단 페이지 탭, 노트 카드)
+         * ============================================================================
+         */
+        function renderAll() {
+            applyReadingTheme(appState.readingTheme || 'white');
+            renderSubjectTabs();
+            renderChapterTree();
+            renderPageTabsAndHeader();
+            renderLabelDropdowns();
+            renderNotesList();
+            lucide.createIcons();
+        }
+
+        // 1) 상단 과목 탭
+        function renderSubjectTabs() {
+            const container = document.getElementById('subjectTabsContainer');
+            container.innerHTML = '';
+
+            appState.subjects.forEach((sub) => {
+                const isSelected = sub.id === appState.selectedSubjectId;
+                const btn = document.createElement('button');
+                btn.className = `flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold shrink-0 transition border ${
+                    isSelected
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                        : 'theme-surface hover:opacity-80'
+                }`;
+                btn.innerHTML = `
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${sub.color}; ${isSelected ? 'box-shadow: 0 0 0 2px rgba(255,255,255,0.7);' : ''}"></span>
+                    <span>${escapeHtml(sub.name)}</span>
+                `;
+                btn.addEventListener('click', () => {
+                    appState.selectedSubjectId = sub.id;
+                    const subChapters = appState.chapters
+                        .filter(c => c.subjectId === sub.id)
+                        .sort((a, b) => a.order - b.order);
+                    if (subChapters.length > 0) {
+                        appState.selectedChapterId = subChapters[0].id;
+                        subChapters[0].expanded = true;
+                        const chPages = appState.pages
+                            .filter(p => p.chapterId === subChapters[0].id)
+                            .sort((a, b) => a.order - b.order);
+                        appState.selectedPageId = chPages.length > 0 ? chPages[0].id : null;
+                    } else {
+                        appState.selectedChapterId = null;
+                        appState.selectedPageId = null;
+                    }
+                    searchQuery = '';
+                    document.getElementById('globalSearchInput').value = '';
+                    document.getElementById('mobileSearchInput').value = '';
+                    persistState();
+                    renderAll();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        // 2) 좌측 단원 > 세부 페이지 계층 트리 사이드바
+        function renderChapterTree() {
+            const currentSubject = appState.subjects.find(s => s.id === appState.selectedSubjectId);
+            if (!currentSubject) return;
+
+            document.getElementById('sidebarSubjectTitle').textContent = currentSubject.name;
+            document.getElementById('sidebarSubjectDot').style.backgroundColor = currentSubject.color;
+
+            const chapters = appState.chapters
+                .filter(c => c.subjectId === currentSubject.id)
+                .sort((a, b) => a.order - b.order);
+
+            const chapterIds = new Set(chapters.map(c => c.id));
+            const subjectPagesCount = appState.pages.filter(p => chapterIds.has(p.chapterId)).length;
+            document.getElementById('sidebarStatsText').textContent = `단원 ${chapters.length} · 페이지 ${subjectPagesCount}`;
+
+            const container = document.getElementById('chapterTreeContainer');
+            container.innerHTML = '';
+
+            if (chapters.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-3 text-xs theme-text-muted">
+                        <p class="mb-1.5">등록된 단원이 없습니다.</p>
+                        <p>우측 상단 <b>+ 단원 추가</b>를 눌러<br>목차를 만들어보세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            chapters.forEach((chapter, chIdx) => {
+                const isChapterSelected = chapter.id === appState.selectedChapterId;
+                const chPages = appState.pages
+                    .filter(p => p.chapterId === chapter.id)
+                    .sort((a, b) => a.order - b.order);
+
+                const chWrapper = document.createElement('div');
+                chWrapper.className = 'rounded-xl overflow-hidden';
+
+                // 단원 행 (아코디언 헤더)
+                const chRow = document.createElement('div');
+                chRow.className = `group flex items-center justify-between gap-1 px-2.5 py-2 rounded-xl cursor-pointer transition ${
+                    isChapterSelected ? 'theme-subtle font-bold' : 'hover:bg-slate-500/10 font-semibold'
+                }`;
+
+                chRow.innerHTML = `
+                    <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                        <button type="button" class="toggle-expand-btn p-0.5 rounded hover:bg-slate-500/15 theme-text-muted shrink-0">
+                            <i data-lucide="${chapter.expanded ? 'chevron-down' : 'chevron-right'}" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <span class="text-xs truncate">${escapeHtml(chapter.title)}</span>
+                    </div>
+                    <div class="hidden group-hover:flex items-center gap-0.5 shrink-0">
+                        <button type="button" class="ch-add-page-btn p-1 rounded hover:bg-slate-500/15 text-indigo-500" title="하위 페이지 추가">
+                            <i data-lucide="file-plus" class="w-3 h-3"></i>
+                        </button>
+                        <button type="button" class="ch-up-btn p-1 rounded hover:bg-slate-500/15 theme-text-muted" title="단원 위로">
+                            <i data-lucide="chevron-up" class="w-3 h-3"></i>
+                        </button>
+                        <button type="button" class="ch-down-btn p-1 rounded hover:bg-slate-500/15 theme-text-muted" title="단원 아래로">
+                            <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                        </button>
+                        <button type="button" class="ch-edit-btn p-1 rounded hover:bg-slate-500/15 theme-text-muted" title="단원명 수정">
+                            <i data-lucide="pencil" class="w-3 h-3"></i>
+                        </button>
+                        <button type="button" class="ch-del-btn p-1 rounded hover:bg-slate-500/15 text-rose-500" title="단원 삭제">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                `;
+
+                // 단원 클릭 시 펼침 + 첫 페이지 선택
+                chRow.addEventListener('click', () => {
+                    chapter.expanded = !chapter.expanded;
+                    appState.selectedChapterId = chapter.id;
+                    if (chPages.length > 0 && !chPages.some(p => p.id === appState.selectedPageId)) {
+                        appState.selectedPageId = chPages[0].id;
+                    } else if (chPages.length === 0) {
+                        appState.selectedPageId = null;
+                    }
+                    searchQuery = '';
+                    persistState();
+                    renderAll();
+                });
+
+                chRow.querySelector('.ch-add-page-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openHierarchyModal('page', null, chapter.id);
+                });
+                chRow.querySelector('.ch-up-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    moveItemOrder(appState.chapters, c => c.subjectId === currentSubject.id, chapter.id, -1);
+                });
+                chRow.querySelector('.ch-down-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    moveItemOrder(appState.chapters, c => c.subjectId === currentSubject.id, chapter.id, 1);
+                });
+                chRow.querySelector('.ch-edit-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openHierarchyModal('chapter', chapter);
+                });
+                chRow.querySelector('.ch-del-btn').addEventListener('click', async (e) => {
+                    e.stopPropagation();
+                    const ok = await showConfirm('단원 삭제', `'${chapter.title}' 단원과 하위 페이지·노트를 모두 삭제할까요?`);
+                    if (ok) {
+                        const delPageIds = new Set(appState.pages.filter(p => p.chapterId === chapter.id).map(p => p.id));
+                        appState.chapters = appState.chapters.filter(c => c.id !== chapter.id);
+                        appState.pages = appState.pages.filter(p => p.chapterId !== chapter.id);
+                        appState.notes = appState.notes.filter(n => !delPageIds.has(n.pageId));
+
+                        const remCh = appState.chapters.filter(c => c.subjectId === currentSubject.id);
+                        appState.selectedChapterId = remCh.length > 0 ? remCh[0].id : null;
+                        const remPg = appState.selectedChapterId ? appState.pages.filter(p => p.chapterId === appState.selectedChapterId) : [];
+                        appState.selectedPageId = remPg.length > 0 ? remPg[0].id : null;
+                        await persistState();
+                        renderAll();
+                        showToast('단원이 삭제되었습니다.');
+                    }
+                });
+
+                chWrapper.appendChild(chRow);
+
+                // 하위 세부 페이지 목록 (1-1, 1-2...)
+                if (chapter.expanded) {
+                    const pageListEl = document.createElement('div');
+                    pageListEl.className = 'pl-5 pr-1 py-1 space-y-0.5 border-l-2 theme-border ml-3.5 mt-0.5';
+
+                    if (chPages.length === 0) {
+                        const emptyPg = document.createElement('div');
+                        emptyPg.className = 'text-[11px] theme-text-muted py-1 px-2';
+                        emptyPg.textContent = '세부 페이지 없음';
+                        pageListEl.appendChild(emptyPg);
+                    } else {
+                        chPages.forEach((pg) => {
+                            const isPgSelected = pg.id === appState.selectedPageId && !searchQuery;
+                            const noteCnt = appState.notes.filter(n => n.pageId === pg.id).length;
+
+                            const pgRow = document.createElement('div');
+                            pgRow.className = `group flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-lg cursor-pointer text-xs transition ${
+                                isPgSelected
+                                    ? 'bg-indigo-600 text-white font-semibold shadow-sm'
+                                    : 'theme-text-secondary hover:bg-slate-500/10'
+                            }`;
+
+                            pgRow.innerHTML = `
+                                <span class="truncate flex-1">${escapeHtml(pg.title)}</span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <span class="text-[10px] px-1.5 py-0.2 rounded ${
+                                        isPgSelected ? 'bg-white/20 text-white' : 'theme-subtle theme-text-muted'
+                                    }">${noteCnt}</span>
+                                    <div class="hidden group-hover:flex items-center gap-0.5">
+                                        <button type="button" class="pg-edit-btn p-0.5 rounded hover:bg-black/15" title="페이지명 수정">
+                                            <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
+                                        </button>
+                                        <button type="button" class="pg-del-btn p-0.5 rounded hover:bg-black/15" title="페이지 삭제">
+                                            <i data-lucide="trash-2" class="w-2.5 h-2.5"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+
+                            pgRow.addEventListener('click', () => {
+                                appState.selectedChapterId = chapter.id;
+                                appState.selectedPageId = pg.id;
+                                searchQuery = '';
+                                document.getElementById('globalSearchInput').value = '';
+                                document.getElementById('mobileSearchInput').value = '';
+                                closeMobileSidebar();
+                                persistState();
+                                renderAll();
+                            });
+
+                            pgRow.querySelector('.pg-edit-btn').addEventListener('click', (e) => {
+                                e.stopPropagation();
+                                openHierarchyModal('page', pg, chapter.id);
+                            });
+
+                            pgRow.querySelector('.pg-del-btn').addEventListener('click', async (e) => {
+                                e.stopPropagation();
+                                const ok = await showConfirm('페이지 삭제', `'${pg.title}' 페이지와 내부 노트를 삭제할까요?`);
+                                if (ok) {
+                                    appState.pages = appState.pages.filter(p => p.id !== pg.id);
+                                    appState.notes = appState.notes.filter(n => n.pageId !== pg.id);
+                                    if (appState.selectedPageId === pg.id) {
+                                        const rem = appState.pages.filter(p => p.chapterId === chapter.id);
+                                        appState.selectedPageId = rem.length > 0 ? rem[0].id : null;
+                                    }
+                                    await persistState();
+                                    renderAll();
+                                    showToast('페이지가 삭제되었습니다.');
+                                }
+                            });
+
+                            pageListEl.appendChild(pgRow);
+                        });
+                    }
+                    chWrapper.appendChild(pageListEl);
+                }
+
+                container.appendChild(chWrapper);
+            });
+        }
+
+        function moveItemOrder(collection, filterFn, targetId, dir) {
+            const list = collection.filter(filterFn).sort((a, b) => a.order - b.order);
+            const idx = list.findIndex(item => item.id === targetId);
+            const swapIdx = idx + dir;
+            if (idx < 0 || swapIdx < 0 || swapIdx >= list.length) return;
+
+            const tmp = list[idx].order;
+            list[idx].order = list[swapIdx].order;
+            list[swapIdx].order = tmp;
+            list.sort((a, b) => a.order - b.order).forEach((item, i) => item.order = i);
+            persistState();
+            renderAll();
+        }
+
+        // 3) 우측 상단 세부 페이지 퀵 탭 바 & 헤더 렌더링
+        function renderPageTabsAndHeader() {
+            const currentSubject = appState.subjects.find(s => s.id === appState.selectedSubjectId);
+            const currentChapter = appState.chapters.find(c => c.id === appState.selectedChapterId);
+            const currentPage = appState.pages.find(p => p.id === appState.selectedPageId);
+
+            const pageTabBar = document.getElementById('pageTabBar');
+            const tabsContainer = document.getElementById('pageTabsContainer');
+            const chBadge = document.getElementById('currentChapterBadge');
+
+            if (currentSubject) {
+                const bcSub = document.getElementById('breadcrumbSubject');
+                bcSub.textContent = currentSubject.name;
+                bcSub.style.color = currentSubject.color;
+            }
+
+            if (!currentChapter || searchQuery.trim() !== '') {
+                pageTabBar.classList.add('hidden');
+            } else {
+                pageTabBar.classList.remove('hidden');
+                chBadge.textContent = currentChapter.title;
+
+                const chPages = appState.pages
+                    .filter(p => p.chapterId === currentChapter.id)
+                    .sort((a, b) => a.order - b.order);
+
+                tabsContainer.innerHTML = '';
+                chPages.forEach((pg) => {
+                    const isSelected = pg.id === appState.selectedPageId;
+                    const tab = document.createElement('button');
+                    tab.className = `px-3 py-1 rounded-lg text-xs font-semibold shrink-0 transition border ${
+                        isSelected
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                            : 'theme-subtle theme-text-secondary hover:opacity-80'
+                    }`;
+                    tab.textContent = pg.title;
+                    tab.addEventListener('click', () => {
+                        appState.selectedPageId = pg.id;
+                        persistState();
+                        renderAll();
+                    });
+                    tabsContainer.appendChild(tab);
+                });
+            }
+
+            // 본문 상단 경로 및 페이지 제목
+            const bcChapter = document.getElementById('breadcrumbChapter');
+            const pageTitleEl = document.getElementById('currentPageTitle');
+            const editPageBtn = document.getElementById('editCurrentPageBtn');
+            const newNoteBtn = document.getElementById('openNoteEditorBtn');
+
+            if (searchQuery.trim() !== '') {
+                bcChapter.textContent = '전체 단원 검색';
+                pageTitleEl.textContent = `'${searchQuery}' 검색 결과`;
+                editPageBtn.classList.add('hidden');
+                newNoteBtn.classList.add('hidden');
+            } else if (!currentChapter) {
+                bcChapter.textContent = '단원 없음';
+                pageTitleEl.textContent = '좌측에서 단원을 먼저 추가해주세요';
+                editPageBtn.classList.add('hidden');
+                newNoteBtn.classList.add('hidden');
+            } else if (!currentPage) {
+                bcChapter.textContent = currentChapter.title;
+                pageTitleEl.textContent = '상단 [+ 페이지 추가]로 세부 페이지를 만드세요';
+                editPageBtn.classList.add('hidden');
+                newNoteBtn.classList.add('hidden');
+            } else {
+                bcChapter.textContent = currentChapter.title;
+                pageTitleEl.textContent = currentPage.title;
+                editPageBtn.classList.remove('hidden');
+                newNoteBtn.classList.remove('hidden');
+            }
+        }
+
+        // 4) 소제목(라벨) 드롭다운 동기화
+        function renderLabelDropdowns() {
+            const filterSelect = document.getElementById('labelFilterSelect');
+            const editorSelect = document.getElementById('noteLabelSelect');
+            const prevFilter = filterSelect.value;
+
+            filterSelect.innerHTML = `<option value="all">전체 소제목 보기</option>`;
+            editorSelect.innerHTML = '';
+
+            appState.labels.forEach((lbl) => {
+                const text = `${lbl.emoji} ${lbl.name}`;
+                const opt1 = document.createElement('option');
+                opt1.value = lbl.id;
+                opt1.textContent = text;
+                filterSelect.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = lbl.id;
+                opt2.textContent = text;
+                editorSelect.appendChild(opt2);
+            });
+
+            if (Array.from(filterSelect.options).some(o => o.value === prevFilter)) {
+                filterSelect.value = prevFilter;
+            } else {
+                filterSelect.value = 'all';
+                labelFilter = 'all';
+            }
+        }
+
+        // 5) 노트 카드 목록 렌더링 (수정·삭제·순서 이동·빈칸 토글·이미지·오디오 포함)
+        function renderNotesList() {
+            const container = document.getElementById('notesListContainer');
+            container.innerHTML = '';
+
+            let targetNotes = [];
+
+            if (searchQuery.trim() !== '') {
+                const q = searchQuery.trim().toLowerCase();
+                const subChapters = new Set(appState.chapters.filter(c => c.subjectId === appState.selectedSubjectId).map(c => c.id));
+                const subPages = new Set(appState.pages.filter(p => subChapters.has(p.chapterId)).map(p => p.id));
+
+                targetNotes = appState.notes.filter(n => {
+                    if (!subPages.has(n.pageId)) return false;
+                    const plainText = n.htmlContent.replace(/<[^>]*>/g, ' ').toLowerCase();
+                    return n.title.toLowerCase().includes(q) || plainText.includes(q);
+                });
+            } else {
+                if (!appState.selectedPageId) {
+                    container.innerHTML = `
+                        <div class="theme-surface border border-dashed rounded-2xl p-10 text-center space-y-2.5">
+                            <div class="w-11 h-11 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center mx-auto">
+                                <i data-lucide="layers" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-bold text-sm sm:text-base">선택된 세부 페이지가 없습니다</h3>
+                            <p class="text-xs sm:text-sm theme-text-muted">단원 아래에 <b>1-1, 1-2</b> 같은 세부 페이지를 추가하면 체계적으로 정리할 수 있습니다.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                targetNotes = appState.notes.filter(n => n.pageId === appState.selectedPageId);
+            }
+
+            if (labelFilter !== 'all') {
+                targetNotes = targetNotes.filter(n => n.labelId === labelFilter);
+            }
+
+            targetNotes.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+
+            if (targetNotes.length === 0) {
+                container.innerHTML = `
+                    <div class="theme-surface border border-dashed rounded-2xl p-10 text-center space-y-2.5">
+                        <div class="w-11 h-11 rounded-2xl theme-subtle theme-text-muted flex items-center justify-center mx-auto">
+                            <i data-lucide="file-edit" class="w-5 h-5"></i>
+                        </div>
+                        <h3 class="font-bold text-sm sm:text-base">작성된 정리 노트가 없습니다</h3>
+                        <p class="text-xs sm:text-sm theme-text-muted">우측 상단의 <b>새 노트 작성</b> 버튼을 눌러 깨달은 내용과 암기 포인트를 기록해보세요.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            targetNotes.forEach((note, idx) => {
+                const labelObj = appState.labels.find(l => l.id === note.labelId) || { emoji: '📝', name: '일반 정리' };
+                const pageObj = appState.pages.find(p => p.id === note.pageId);
+
+                const card = document.createElement('article');
+                card.className = 'theme-surface border rounded-2xl p-5 sm:p-6 space-y-3.5 transition';
+                card.style.boxShadow = 'var(--card-shadow)';
+
+                // 첨부 미디어 HTML 조립
+                let mediaHtml = '';
+                if (note.attachments && note.attachments.length > 0) {
+                    const imgs = note.attachments.filter(a => a.type.startsWith('image/'));
+                    const auds = note.attachments.filter(a => a.type.startsWith('audio/'));
+
+                    if (imgs.length > 0) {
+                        mediaHtml += `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">`;
+                        imgs.forEach((img) => {
+                            mediaHtml += `
+                                <div class="group relative rounded-xl overflow-hidden border theme-border aspect-video cursor-pointer zoom-img-btn" data-src="${img.dataUrl}" data-name="${escapeHtml(img.name)}">
+                                    <img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
+                                    <span class="absolute bottom-1.5 left-1.5 text-[10px] text-white bg-black/65 px-2 py-0.5 rounded truncate max-w-[90%]">${escapeHtml(img.name)}</span>
+                                </div>
+                            `;
+                        });
+                        mediaHtml += `</div>`;
+                    }
+
+                    if (auds.length > 0) {
+                        mediaHtml += `<div class="space-y-2 pt-2">`;
+                        auds.forEach((aud) => {
+                            mediaHtml += `
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl theme-subtle border">
+                                    <div class="flex items-center gap-2 min-w-0">
+                                        <i data-lucide="volume-2" class="w-4 h-4 text-indigo-500 shrink-0"></i>
+                                        <span class="text-xs font-semibold truncate">${escapeHtml(aud.name)}</span>
+                                    </div>
+                                    <audio controls src="${aud.dataUrl}" class="h-8 w-full sm:w-64 shrink-0"></audio>
+                                </div>
+                            `;
+                        });
+                        mediaHtml += `</div>`;
+                    }
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="space-y-1.5 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
+                                    <span>${escapeHtml(labelObj.emoji)}</span>
+                                    <span>${escapeHtml(labelObj.name)}</span>
+                                </span>
+                                ${searchQuery && pageObj ? `<span class="text-[11px] theme-subtle theme-text-muted px-2 py-0.5 rounded-md">${escapeHtml(pageObj.title)}</span>` : ''}
+                            </div>
+                            <h3 class="text-base sm:text-lg font-bold leading-snug">${escapeHtml(note.title)}</h3>
+                        </div>
+
+                        <!-- 개별 노트 카드 액션: 순서 이동, 수정, 삭제 -->
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            ${!searchQuery ? `
+                                <button type="button" class="note-up-btn p-1.5 rounded-lg theme-text-muted hover:bg-slate-500/10" title="위로 이동">
+                                    <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" class="note-down-btn p-1.5 rounded-lg theme-text-muted hover:bg-slate-500/10" title="아래로 이동">
+                                    <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                </button>
+                            ` : ''}
+                            <button type="button" class="edit-note-btn flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-indigo-500 hover:bg-indigo-500/10 transition" title="이 노트 수정">
+                                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                                <span class="hidden sm:inline">수정</span>
+                            </button>
+                            <button type="button" class="delete-note-btn flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-rose-500 hover:bg-rose-500/10 transition" title="이 노트 삭제">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span class="hidden sm:inline">삭제</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 본문 내용 (글자체, 서식, 개요 층위, 빈칸 암기, 하이퍼링크) -->
+                    <div class="rich-content ${note.fontClass || 'font-gothic'} text-sm sm:text-[15px] leading-relaxed border-t theme-border pt-3.5">
+                        ${note.htmlContent}
+                    </div>
+
+                    ${mediaHtml}
+                `;
+
+                // 빈칸 개별 클릭 시 정답 확인/다시 가리기
+                card.querySelectorAll('.cloze-blank').forEach((blank) => {
+                    blank.title = '클릭하여 정답 확인 / 가리기';
+                    blank.addEventListener('click', () => {
+                        blank.classList.toggle('revealed');
+                    });
+                });
+
+                // 이미지 확대 라이트박스
+                card.querySelectorAll('.zoom-img-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        document.getElementById('lightboxImg').src = btn.dataset.src;
+                        document.getElementById('lightboxCaption').textContent = btn.dataset.name;
+                        document.getElementById('imageLightboxModal').classList.remove('hidden');
+                    });
+                });
+
+                // 순서 이동
+                const upBtn = card.querySelector('.note-up-btn');
+                if (upBtn) {
+                    upBtn.addEventListener('click', () => {
+                        moveItemOrder(appState.notes, n => n.pageId === appState.selectedPageId, note.id, -1);
+                    });
+                }
+                const downBtn = card.querySelector('.note-down-btn');
+                if (downBtn) {
+                    downBtn.addEventListener('click', () => {
+                        moveItemOrder(appState.notes, n => n.pageId === appState.selectedPageId, note.id, 1);
+                    });
+                }
+
+                // 수정 버튼
+                card.querySelector('.edit-note-btn').addEventListener('click', () => {
+                    openNoteEditorModal(note);
+                });
+
+                // 삭제 버튼
+                card.querySelector('.delete-note-btn').addEventListener('click', async () => {
+                    const ok = await showConfirm('노트 삭제', `'${note.title}' 노트를 삭제하시겠습니까?`);
+                    if (ok) {
+                        appState.notes = appState.notes.filter(n => n.id !== note.id);
+                        await persistState();
+                        renderAll();
+                        showToast('노트가 삭제되었습니다.');
+                    }
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 5. 리치 에디터 & 모달 제어 로직
+         * ============================================================================
+         */
+        function closeAllModals() {
+            document.querySelectorAll('#noteEditorModal, #labelManagerModal, #subjectModal, #hierarchyModal, #imageLightboxModal, #backupModal').forEach(m => {
+                m.classList.add('hidden');
+            });
+        }
+
+        // 노트 작성/수정 모달 열기
+        function openNoteEditorModal(note = null) {
+            if (!appState.selectedPageId && !note) {
+                showToast('먼저 세부 페이지를 선택하거나 추가해주세요.', 'error');
+                return;
+            }
+
+            renderLabelDropdowns();
+            const modal = document.getElementById('noteEditorModal');
+            const editor = document.getElementById('richEditorArea');
+            const fontSelect = document.getElementById('toolbarFontFamily');
+
+            document.getElementById('noteModalTitle').textContent = note ? '학습 노트 수정' : '새 학습 노트 작성';
+            document.getElementById('editNoteId').value = note ? note.id : '';
+            document.getElementById('noteTitleInput').value = note ? note.title : '';
+
+            if (note && appState.labels.some(l => l.id === note.labelId)) {
+                document.getElementById('noteLabelSelect').value = note.labelId;
+            }
+
+            const fontClass = note && note.fontClass ? note.fontClass : 'font-gothic';
+            fontSelect.value = fontClass;
+            editor.className = `rich-content ${fontClass} min-h-[210px] max-h-[340px] overflow-y-auto p-4 text-sm sm:text-[15px] leading-relaxed outline-none`;
+
+            editor.innerHTML = note ? note.htmlContent : '';
+            document.getElementById('linkSubBox').classList.add('hidden');
+
+            tempAttachments = note && note.attachments ? JSON.parse(JSON.stringify(note.attachments)) : [];
+            renderAttachmentPreviews();
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => {
+                if (!note) document.getElementById('noteTitleInput').focus();
+            }, 50);
+        }
+
+        // 에디터 저장 전 {{정답}} 단축 문법 및 일반 URL 자동 변환
+        function processEditorHtmlBeforeSave(rawHtml) {
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = rawHtml;
+
+            // 텍스트 노드 순회하며 {{...}} -> <span class="cloze-blank">...</span> 변환
+            const walker = document.createTreeWalker(tempDiv, NodeFilter.SHOW_TEXT, null);
+            const textNodes = [];
+            let node;
+            while ((node = walker.nextNode())) {
+                if (node.parentElement && (node.parentElement.classList.contains('cloze-blank') || node.parentElement.tagName === 'A')) {
+                    continue;
+                }
+                if (/\{\{.+?\}\}/.test(node.nodeValue) || /https?:\/\/[^\s<]+/.test(node.nodeValue)) {
+                    textNodes.push(node);
+                }
+            }
+
+            textNodes.forEach((tNode) => {
+                let html = escapeHtml(tNode.nodeValue);
+                html = html.replace(/\{\{(.+?)\}\}/g, '<span class="cloze-blank">$1</span>');
+                html = html.replace(/(^|[\s])(https?:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+
+                const span = document.createElement('span');
+                span.innerHTML = html;
+                tNode.parentNode.replaceChild(span, tNode);
+            });
+
+            return tempDiv.innerHTML;
+        }
+
+        function renderAttachmentPreviews() {
+            const list = document.getElementById('attachmentPreviewList');
+            list.innerHTML = '';
+
+            tempAttachments.forEach((att, idx) => {
+                const isImg = att.type.startsWith('image/');
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between gap-2 p-2 rounded-xl theme-subtle border text-xs';
+                item.innerHTML = `
+                    <div class="flex items-center gap-2 min-w-0">
+                        ${isImg
+                            ? `<img src="${att.dataUrl}" class="w-9 h-9 rounded-lg object-cover shrink-0 border theme-border">`
+                            : `<div class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0"><i data-lucide="music" class="w-4 h-4"></i></div>`
+                        }
+                        <span class="truncate font-medium">${escapeHtml(att.name)}</span>
+                    </div>
+                    <button type="button" class="del-att-btn p-1.5 theme-text-muted hover:text-rose-500 rounded-lg">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                `;
+                item.querySelector('.del-att-btn').addEventListener('click', () => {
+                    tempAttachments.splice(idx, 1);
+                    renderAttachmentPreviews();
+                    lucide.createIcons();
+                });
+                list.appendChild(item);
+            });
+        }
+
+        function handleFilesUpload(files) {
+            Array.from(files).forEach((file) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    tempAttachments.push({
+                        id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                        name: file.name,
+                        type: file.type,
+                        dataUrl: e.target.result
+                    });
+                    renderAttachmentPreviews();
+                    lucide.createIcons();
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 소제목(라벨) 관리 모달 렌더링
+        function openLabelManagerModal() {
+            const modal = document.getElementById('labelManagerModal');
+            renderLabelManageList();
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function renderLabelManageList() {
+            const list = document.getElementById('labelManageList');
+            list.innerHTML = '';
+
+            appState.labels.forEach((lbl) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-2 p-2 rounded-xl theme-subtle border';
+                row.innerHTML = `
+                    <input type="text" value="${escapeHtml(lbl.emoji)}" maxlength="4" class="lbl-emoji-input w-11 text-center px-1.5 py-1 text-sm theme-surface border rounded-lg outline-none">
+                    <input type="text" value="${escapeHtml(lbl.name)}" class="lbl-name-input flex-1 px-2.5 py-1 text-xs sm:text-sm theme-surface border rounded-lg outline-none">
+                    <button type="button" class="lbl-save-btn px-2.5 py-1 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700">저장</button>
+                    ${appState.labels.length > 1 ? `
+                        <button type="button" class="lbl-del-btn p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg" title="삭제">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    ` : ''}
+                `;
+
+                row.querySelector('.lbl-save-btn').addEventListener('click', async () => {
+                    const newEmoji = row.querySelector('.lbl-emoji-input').value.trim() || '📌';
+                    const newName = row.querySelector('.lbl-name-input').value.trim();
+                    if (!newName) return;
+                    lbl.emoji = newEmoji;
+                    lbl.name = newName;
+                    await persistState();
+                    renderAll();
+                    showToast('소제목이 수정되었습니다.', 'success');
+                });
+
+                const delBtn = row.querySelector('.lbl-del-btn');
+                if (delBtn) {
+                    delBtn.addEventListener('click', async () => {
+                        appState.labels = appState.labels.filter(l => l.id !== lbl.id);
+                        await persistState();
+                        renderLabelManageList();
+                        renderAll();
+                        showToast('소제목이 삭제되었습니다.');
+                    });
+                }
+
+                list.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        // 단원/페이지 추가 및 수정 모달 열기
+        function openHierarchyModal(type, item = null, parentChapterId = null) {
+            const modal = document.getElementById('hierarchyModal');
+            document.getElementById('hierarchyType').value = type;
+            document.getElementById('hierarchyTargetId').value = item ? item.id : '';
+            document.getElementById('hierarchyParentChapterId').value = parentChapterId || appState.selectedChapterId || '';
+
+            const titleEl = document.getElementById('hierarchyModalTitle');
+            const labelEl = document.getElementById('hierarchyInputLabel');
+            const inputEl = document.getElementById('hierarchyTitleInput');
+
+            if (type === 'chapter') {
+                titleEl.textContent = item ? '단원 이름 수정' : '새 단원 추가';
+                labelEl.textContent = '단원 제목';
+                inputEl.placeholder = '예: 1단원. 문학의 이해';
+            } else {
+                titleEl.textContent = item ? '세부 페이지 이름 수정' : '새 세부 페이지 추가';
+                labelEl.textContent = '페이지 제목 (예: 1-1, 1-2...)';
+                inputEl.placeholder = '예: 1-2 핵심 개념 및 암기';
+            }
+
+            inputEl.value = item ? item.title : '';
+            modal.classList.remove('hidden');
+            setTimeout(() => inputEl.focus(), 50);
+        }
+
+        // 과목 모달 열기
+        function openSubjectModal(sub = null) {
+            const modal = document.getElementById('subjectModal');
+            document.getElementById('subjectModalTitle').textContent = sub ? '과목 이름·색상 수정' : '새 과목 추가';
+            document.getElementById('editSubjectId').value = sub ? sub.id : '';
+            document.getElementById('subjectNameInput').value = sub ? sub.name : '';
+            selectedSubjectColor = sub ? sub.color : SUBJECT_COLORS[0].hex;
+
+            const delBtn = document.getElementById('deleteSubjectBtn');
+            if (sub && appState.subjects.length > 1) {
+                delBtn.classList.remove('hidden');
+            } else {
+                delBtn.classList.add('hidden');
+            }
+
+            renderColorPalette();
+            modal.classList.remove('hidden');
+        }
+
+        function renderColorPalette() {
+            const palette = document.getElementById('colorPalette');
+            palette.innerHTML = '';
+            SUBJECT_COLORS.forEach((c) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const active = c.hex === selectedSubjectColor;
+                btn.className = `w-8 h-8 rounded-full flex items-center justify-center transition ${active ? 'ring-2 ring-offset-2 ring-indigo-500 scale-110' : 'opacity-80 hover:opacity-100'}`;
+                btn.style.backgroundColor = c.hex;
+                if (active) btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 text-white"></i>`;
+                btn.addEventListener('click', () => {
+                    selectedSubjectColor = c.hex;
+                    renderColorPalette();
+                    lucide.createIcons();
+                });
+                palette.appendChild(btn);
+            });
+        }
+
+        function openMobileSidebar() {
+            document.getElementById('unitSidebar').classList.remove('-translate-x-full');
+            document.getElementById('sidebarBackdrop').classList.remove('hidden');
+        }
+        function closeMobileSidebar() {
+            document.getElementById('unitSidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebarBackdrop').classList.add('hidden');
+        }
+
+        /**
+         * ============================================================================
+         * 6. 이벤트 리스너 바인딩
+         * ============================================================================
+         */
+        function bindAllEvents() {
+            document.querySelectorAll('.close-modal-btn').forEach(btn => {
+                btn.addEventListener('click', closeAllModals);
+            });
+
+            // 모바일 사이드바
+            document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+            document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+            document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+            // 이북 읽기 테마 전환
+            document.querySelectorAll('.theme-switch-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    applyReadingTheme(btn.dataset.setTheme);
+                    await persistState();
+                });
+            });
+
+            // 암기 가림막 일괄 전환
+            document.getElementById('memorizeToggleBtn').addEventListener('click', () => {
+                isMemorizeMode = !isMemorizeMode;
+                const btn = document.getElementById('memorizeToggleBtn');
+                const label = document.getElementById('memorizeLabel');
+                const icon = document.getElementById('memorizeIcon');
+
+                if (isMemorizeMode) {
+                    document.body.classList.add('memorize-active');
+                    document.querySelectorAll('.cloze-blank').forEach(el => el.classList.remove('revealed'));
+                    label.textContent = '암기 가리기';
+                    icon.setAttribute('data-lucide', 'eye-off');
+                    btn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition bg-indigo-600 text-white border-indigo-600 shadow-sm';
+                } else {
+                    document.body.classList.remove('memorize-active');
+                    label.textContent = '정답 모두 보기';
+                    icon.setAttribute('data-lucide', 'eye');
+                    btn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold border transition theme-surface hover:opacity-85';
+                }
+                lucide.createIcons();
+            });
+
+            // 검색
+            const onSearch = (val) => {
+                searchQuery = val;
+                renderChapterTree();
+                renderPageTabsAndHeader();
+                renderNotesList();
+                lucide.createIcons();
+            };
+            document.getElementById('globalSearchInput').addEventListener('input', e => onSearch(e.target.value));
+            document.getElementById('mobileSearchInput').addEventListener('input', e => onSearch(e.target.value));
+
+            // 소제목 필터
+            document.getElementById('labelFilterSelect').addEventListener('change', e => {
+                labelFilter = e.target.value;
+                renderNotesList();
+                lucide.createIcons();
+            });
+
+            // 과목 추가/수정/삭제
+            document.getElementById('addSubjectBtn').addEventListener('click', () => openSubjectModal(null));
+            document.getElementById('editCurrentSubjectBtn').addEventListener('click', () => {
+                const sub = appState.subjects.find(s => s.id === appState.selectedSubjectId);
+                if (sub) openSubjectModal(sub);
+            });
+
+            document.getElementById('subjectForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = document.getElementById('editSubjectId').value;
+                const name = document.getElementById('subjectNameInput').value.trim();
+                if (!name) return;
+
+                if (id) {
+                    const sub = appState.subjects.find(s => s.id === id);
+                    if (sub) {
+                        sub.name = name;
+                        sub.color = selectedSubjectColor;
+                    }
+                    showToast('과목 정보가 수정되었습니다.');
+                } else {
+                    const newSub = { id: 'sub_' + Date.now(), name, color: selectedSubjectColor };
+                    appState.subjects.push(newSub);
+                    appState.selectedSubjectId = newSub.id;
+                    appState.selectedChapterId = null;
+                    appState.selectedPageId = null;
+                    showToast(`'${name}' 과목이 추가되었습니다.`, 'success');
+                }
+                await persistState();
+                closeAllModals();
+                renderAll();
+            });
+
+            document.getElementById('deleteSubjectBtn').addEventListener('click', async () => {
+                const id = document.getElementById('editSubjectId').value;
+                const sub = appState.subjects.find(s => s.id === id);
+                if (!sub) return;
+                const ok = await showConfirm('과목 삭제', `'${sub.name}' 과목의 모든 단원·페이지·노트가 삭제됩니다. 계속할까요?`);
+                if (ok) {
+                    const chIds = new Set(appState.chapters.filter(c => c.subjectId === id).map(c => c.id));
+                    const pgIds = new Set(appState.pages.filter(p => chIds.has(p.chapterId)).map(p => p.id));
+                    appState.subjects = appState.subjects.filter(s => s.id !== id);
+                    appState.chapters = appState.chapters.filter(c => c.subjectId !== id);
+                    appState.pages = appState.pages.filter(p => !chIds.has(p.chapterId));
+                    appState.notes = appState.notes.filter(n => !pgIds.has(n.pageId));
+
+                    appState.selectedSubjectId = appState.subjects[0].id;
+                    const nextCh = appState.chapters.filter(c => c.subjectId === appState.selectedSubjectId);
+                    appState.selectedChapterId = nextCh.length > 0 ? nextCh[0].id : null;
+                    const nextPg = appState.selectedChapterId ? appState.pages.filter(p => p.chapterId === appState.selectedChapterId) : [];
+                    appState.selectedPageId = nextPg.length > 0 ? nextPg[0].id : null;
+
+                    await persistState();
+                    closeAllModals();
+                    renderAll();
+                    showToast('과목이 삭제되었습니다.');
+                }
+            });
+
+            // 단원 & 세부 페이지 추가/수정
+            document.getElementById('addChapterBtn').addEventListener('click', () => openHierarchyModal('chapter', null));
+            document.getElementById('addPageTabBtn').addEventListener('click', () => {
+                if (!appState.selectedChapterId) {
+                    showToast('먼저 단원을 추가해주세요.', 'error');
+                    return;
+                }
+                openHierarchyModal('page', null, appState.selectedChapterId);
+            });
+            document.getElementById('editCurrentPageBtn').addEventListener('click', () => {
+                const pg = appState.pages.find(p => p.id === appState.selectedPageId);
+                if (pg) openHierarchyModal('page', pg, pg.chapterId);
+            });
+
+            document.getElementById('hierarchyForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const type = document.getElementById('hierarchyType').value;
+                const targetId = document.getElementById('hierarchyTargetId').value;
+                const parentChId = document.getElementById('hierarchyParentChapterId').value;
+                const title = document.getElementById('hierarchyTitleInput').value.trim();
+                if (!title) return;
+
+                if (type === 'chapter') {
+                    if (targetId) {
+                        const ch = appState.chapters.find(c => c.id === targetId);
+                        if (ch) ch.title = title;
+                        showToast('단원 이름이 수정되었습니다.');
+                    } else {
+                        const subChs = appState.chapters.filter(c => c.subjectId === appState.selectedSubjectId);
+                        const newCh = {
+                            id: 'ch_' + Date.now(),
+                            subjectId: appState.selectedSubjectId,
+                            title,
+                            order: subChs.length,
+                            expanded: true
+                        };
+                        // 첫 페이지 자동 생성
+                        const firstPg = {
+                            id: 'pg_' + (Date.now() + 1),
+                            chapterId: newCh.id,
+                            title: `${subChs.length + 1}-1 개념 정리`,
+                            order: 0
+                        };
+                        appState.chapters.push(newCh);
+                        appState.pages.push(firstPg);
+                        appState.selectedChapterId = newCh.id;
+                        appState.selectedPageId = firstPg.id;
+                        showToast('새 단원과 첫 번째 페이지가 생성되었습니다.', 'success');
+                    }
+                } else {
+                    if (targetId) {
+                        const pg = appState.pages.find(p => p.id === targetId);
+                        if (pg) pg.title = title;
+                        showToast('페이지 이름이 수정되었습니다.');
+                    } else {
+                        const chPgs = appState.pages.filter(p => p.chapterId === parentChId);
+                        const newPg = {
+                            id: 'pg_' + Date.now(),
+                            chapterId: parentChId,
+                            title,
+                            order: chPgs.length
+                        };
+                        appState.pages.push(newPg);
+                        const parentCh = appState.chapters.find(c => c.id === parentChId);
+                        if (parentCh) parentCh.expanded = true;
+                        appState.selectedChapterId = parentChId;
+                        appState.selectedPageId = newPg.id;
+                        showToast('새 세부 페이지가 추가되었습니다.', 'success');
+                    }
+                }
+
+                await persistState();
+                closeAllModals();
+                renderAll();
+            });
+
+            // 소제목(라벨) 관리 모달
+            document.getElementById('manageLabelsBtn').addEventListener('click', openLabelManagerModal);
+            document.getElementById('quickManageLabelsBtn').addEventListener('click', openLabelManagerModal);
+
+            document.getElementById('addLabelForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const emoji = document.getElementById('newLabelEmoji').value.trim() || '📌';
+                const name = document.getElementById('newLabelName').value.trim();
+                if (!name) return;
+
+                appState.labels.push({
+                    id: 'lbl_' + Date.now(),
+                    emoji,
+                    name
+                });
+                document.getElementById('newLabelName').value = '';
+                await persistState();
+                renderLabelManageList();
+                renderAll();
+                showToast('새 소제목이 추가되었습니다.', 'success');
+            });
+
+            // 리치 에디터 인터랙션 및 툴바
+            const richEditor = document.getElementById('richEditorArea');
+            richEditor.addEventListener('keyup', saveSelection);
+            richEditor.addEventListener('mouseup', saveSelection);
+
+            // Tab / Shift+Tab 개요 층위 들여쓰기/내어쓰기 지원
+            richEditor.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    document.execCommand(e.shiftKey ? 'outdent' : 'indent', false, null);
+                }
+            });
+
+            // 글꼴 변경
+            document.getElementById('toolbarFontFamily').addEventListener('change', (e) => {
+                const fontClass = e.target.value;
+                richEditor.classList.remove('font-gothic', 'font-serif-kr', 'font-handwriting', 'font-mono-code');
+                richEditor.classList.add(fontClass);
+            });
+
+            // 글자 크기
+            document.getElementById('toolbarFontSize').addEventListener('change', (e) => {
+                restoreSelection();
+                document.execCommand('fontSize', false, e.target.value);
+            });
+
+            // 굵기, 기울임, 밑줄, 목록, 들여쓰기/내어쓰기
+            document.querySelectorAll('.editor-cmd-btn').forEach(btn => {
+                btn.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    restoreSelection();
+                    document.execCommand(btn.dataset.cmd, false, null);
+                });
+            });
+
+            // 글자색 적용
+            document.querySelectorAll('.forecolor-btn').forEach(btn => {
+                btn.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    restoreSelection();
+                    const color = btn.dataset.forecolor;
+                    if (color === 'inherit') {
+                        document.execCommand('removeFormat', false, null);
+                    } else {
+                        document.execCommand('foreColor', false, color);
+                    }
+                });
+            });
+
+            // 형광펜(배경색) 적용
+            document.querySelectorAll('.hilite-btn').forEach(btn => {
+                btn.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    restoreSelection();
+                    const bg = btn.dataset.hilite;
+                    document.execCommand('hiliteColor', false, bg);
+                });
+            });
+
+            // 선택 영역 빈칸 암기화
+            document.getElementById('makeClozeBtn').addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                restoreSelection();
+                const sel = window.getSelection();
+                if (!sel.rangeCount || sel.isCollapsed) {
+                    showToast('빈칸으로 만들 단어를 먼저 드래그하여 선택해주세요.', 'info');
+                    return;
+                }
+                const range = sel.getRangeAt(0);
+                const selectedText = range.toString().trim();
+                if (!selectedText) return;
+
+                const span = document.createElement('span');
+                span.className = 'cloze-blank';
+                span.textContent = selectedText;
+                range.deleteContents();
+                range.insertNode(span);
+                sel.removeAllRanges();
+            });
+
+            // 하이퍼링크 삽입
+            document.getElementById('openLinkSubBoxBtn').addEventListener('click', () => {
+                saveSelection();
+                document.getElementById('linkSubBox').classList.toggle('hidden');
+            });
+            document.getElementById('cancelLinkSubBoxBtn').addEventListener('click', () => {
+                document.getElementById('linkSubBox').classList.add('hidden');
+            });
+            document.getElementById('insertLinkConfirmBtn').addEventListener('click', () => {
+                const label = document.getElementById('linkTextInput').value.trim();
+                let url = document.getElementById('linkUrlInput').value.trim();
+                if (!url) {
+                    showToast('URL 주소를 입력해주세요.', 'error');
+                    return;
+                }
+                if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+
+                restoreSelection();
+                const linkHtml = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label || url)}</a>&nbsp;`;
+                document.execCommand('insertHTML', false, linkHtml);
+
+                document.getElementById('linkTextInput').value = '';
+                document.getElementById('linkUrlInput').value = '';
+                document.getElementById('linkSubBox').classList.add('hidden');
+            });
+
+            // 노트 작성 버튼 & 저장 제출
+            document.getElementById('openNoteEditorBtn').addEventListener('click', () => openNoteEditorModal(null));
+            document.getElementById('noteForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const id = document.getElementById('editNoteId').value;
+                const labelId = document.getElementById('noteLabelSelect').value;
+                const title = document.getElementById('noteTitleInput').value.trim();
+                const fontClass = document.getElementById('toolbarFontFamily').value;
+                const rawHtml = document.getElementById('richEditorArea').innerHTML.trim();
+
+                if (!title || !rawHtml) {
+                    showToast('제목과 내용을 모두 입력해주세요.', 'error');
+                    return;
+                }
+
+                const processedHtml = processEditorHtmlBeforeSave(rawHtml);
+
+                if (id) {
+                    const note = appState.notes.find(n => n.id === id);
+                    if (note) {
+                        note.labelId = labelId;
+                        note.title = title;
+                        note.fontClass = fontClass;
+                        note.htmlContent = processedHtml;
+                        note.attachments = tempAttachments;
+                        note.updatedAt = Date.now();
+                    }
+                    showToast('노트가 수정되었습니다.', 'success');
+                } else {
+                    const pageNotes = appState.notes.filter(n => n.pageId === appState.selectedPageId);
+                    appState.notes.push({
+                        id: 'note_' + Date.now(),
+                        pageId: appState.selectedPageId,
+                        labelId,
+                        title,
+                        fontClass,
+                        htmlContent: processedHtml,
+                        attachments: tempAttachments,
+                        order: pageNotes.length,
+                        updatedAt: Date.now()
+                    });
+                    showToast('새 학습 노트가 저장되었습니다.', 'success');
+                }
+
+                await persistState();
+                closeAllModals();
+                renderAll();
+            });
+
+            // 미디어 파일 업로드
+            document.getElementById('imageFileInput').addEventListener('change', (e) => {
+                handleFilesUpload(e.target.files);
+                e.target.value = '';
+            });
+            document.getElementById('audioFileInput').addEventListener('change', (e) => {
+                handleFilesUpload(e.target.files);
+                e.target.value = '';
+            });
+
+            // 백업/동기화 모달
+            document.getElementById('backupModalBtn').addEventListener('click', () => {
+                document.getElementById('backupModal').classList.remove('hidden');
+            });
+
+            document.getElementById('exportDataBtn').addEventListener('click', () => {
+                const jsonStr = JSON.stringify(appState, null, 2);
+                const blob = new Blob([jsonStr], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const today = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = `스마트학습정리노트_${today}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('JSON 백업 파일이 저장되었습니다.', 'success');
+            });
+
+            document.getElementById('importDataInput').addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = async (ev) => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        if (!parsed.subjects || !parsed.chapters || !parsed.pages || !parsed.notes) {
+                            throw new Error('Invalid format');
+                        }
+                        const ok = await showConfirm('백업 파일 복원', '현재 기기의 노트를 선택한 JSON 백업 파일 내용으로 덮어쓸까요?');
+                        if (ok) {
+                            appState = parsed;
+                            await persistState();
+                            closeAllModals();
+                            renderAll();
+                            showToast('데이터 복원이 완료되었습니다.', 'success');
+                        }
+                    } catch (err) {
+                        showToast('올바른 JSON 백업 파일이 아닙니다.', 'error');
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+        }
+
+        // 앱 초기화 실행
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await StorageManager.init();
+                const loaded = await StorageManager.load();
+                if (loaded && loaded.subjects && loaded.chapters && loaded.pages) {
+                    appState = loaded;
+                } else {
+                    appState = createInitialState();
+                    await persistState();
+                }
+            } catch (err) {
+                console.error(err);
+                appState = createInitialState();
+            }
+
+            bindAllEvents();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
