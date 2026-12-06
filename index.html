@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="ko" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -771,9 +772,7 @@
   </div>
 </header>
 
-
 <div class="subject-bar" id="subjectBar"></div>
-
 
 <div class="workspace">
   <aside>
@@ -788,10 +787,8 @@
   </aside>
 
   <main>
-    
     <div class="page-tab-bar" id="pageTabBar"></div>
 
-    
     <div class="content-scroll">
       <div class="page-header-bar">
         <div class="page-title-area">
@@ -801,7 +798,6 @@
         <button class="btn btn-primary" id="openEditorBtn" onclick="openEditor()">+ 새 노트 작성</button>
       </div>
 
-      
       <div class="editor-box" id="editorBox" style="display:none;">
         <div class="editor-top-row">
           <div style="display:flex; align-items:center; gap:8px;">
@@ -882,7 +878,6 @@
         </div>
       </div>
 
-      
       <div id="notesContainer"></div>
     </div>
   </main>
@@ -1119,20 +1114,18 @@
   function renderAppTitle() {
     document.title = state.appTitle;
     const container = document.getElementById('titleContainer');
-    container.innerHTML = `
-      
-        ${escapeHTML(state.appTitle)}
-        ✏️
-      
-    `;
+    container.innerHTML =
+      '' +
+        '' + escapeHTML(state.appTitle) + '' +
+        '✏️' +
+      '';
   }
 
   function startEditAppTitle() {
     const container = document.getElementById('titleContainer');
-    container.innerHTML = `
-      ${escapeHTML(state.appTitle)}"
-        onblur="finishEditAppTitle()" onkeydown="if(event.key==='Enter') finishEditAppTitle()">
-    `;
+    container.innerHTML =
+      ' + escapeHTML(state.appTitle) + '" ' +
+      'onblur="finishEditAppTitle()" onkeydown="if(event.key===\'Enter\') finishEditAppTitle()">';
     const input = document.getElementById('appTitleInput');
     input.focus();
     input.select();
@@ -1185,7 +1178,7 @@
     state.subjects.forEach(sub => {
       const btn = document.createElement('button');
       btn.className = 'subject-tab' + (sub.id === state.activeSubjectId ? ' active' : '');
-      btn.innerHTML = `${sub.color || '#3b82f6'};">${escapeHTML(sub.name)}`;
+      btn.innerHTML = ' + (sub.color || '#3b82f6') + ';">' + escapeHTML(sub.name);
       btn.onclick = () => {
         state.activeSubjectId = sub.id;
         const firstUnit = sub.units[0];
@@ -1223,15 +1216,14 @@
     state.subjects.forEach((sub, idx) => {
       const row = document.createElement('div');
       row.className = 'manage-row';
-      row.innerHTML = `
-        
-          ${idx === 0 ? 'disabled' : ''} onclick="moveSubject(${idx}, -1)" title="앞으로 이동">▲
-          ${idx === state.subjects.length - 1 ? 'disabled' : ''} onclick="moveSubject(${idx}, 1)" title="뒤로 이동">▼
-        
-        ${sub.color || '#3b82f6'}" title="과목 원 색상 변경" onchange="updateSubjectColor('${sub.id}', this.value)">
-        ${escapeHTML(sub.name)}" onchange="renameSubject('${sub.id}', this.value)">
-        ${sub.id}')">삭제
-      `;
+      row.innerHTML =
+        '' +
+          ' + (idx === 0 ? 'disabled' : '') + ' onclick="moveSubject(' + idx + ', -1)" title="앞으로 이동">▲' +
+          ' + (idx === state.subjects.length - 1 ? 'disabled' : '') + ' onclick="moveSubject(' + idx + ', 1)" title="뒤로 이동">▼' +
+        '' +
+        ' + (sub.color || '#3b82f6') + '" title="과목 원 색상 변경" onchange="updateSubjectColor(\'' + sub.id + '\', this.value)">' +
+        ' + escapeHTML(sub.name) + '" onchange="renameSubject(\'' + sub.id + '\', this.value)">' +
+        ' + sub.id + '\')">삭제';
       list.appendChild(row);
     });
   }
@@ -1319,13 +1311,12 @@
       const isUnitActive = unit.id === state.activeUnitId;
       const unitRow = document.createElement('div');
       unitRow.className = 'unit-item' + (isUnitActive ? ' active' : '');
-      unitRow.innerHTML = `
-        📂 ${escapeHTML(unit.title)}
-        
-          ${unit.id}')" title="단원명 수정">✏️
-          ${unit.id}')" title="단원 삭제">🗑️
-        
-      `;
+      unitRow.innerHTML =
+        '📂 ' + escapeHTML(unit.title) + '' +
+        '' +
+          ' + unit.id + '\')" title="단원명 수정">✏️' +
+          ' + unit.id + '\')" title="단원 삭제">🗑️' +
+        '';
       unitRow.onclick = () => {
         state.activeUnitId = unit.id;
         state.activePageId = unit.pages[0]?.id || null;
@@ -1340,7 +1331,7 @@
       unit.pages.forEach(page => {
         const pItem = document.createElement('div');
         pItem.className = 'subpage-tree-item' + (page.id === state.activePageId ? ' active' : '');
-        pItem.innerHTML = `📄 ${escapeHTML(page.title)}`;
+        pItem.innerHTML = '📄 ' + escapeHTML(page.title) + '';
         pItem.onclick = () => {
           state.activeUnitId = unit.id;
           state.activePageId = page.id;
@@ -1360,14 +1351,14 @@
     const sub = getActiveSubject();
     if (!sub) return;
     const nextNum = sub.units.length + 1;
-    const title = prompt('새 단원 이름을 입력하세요:', `${nextNum}단원. `);
+    const title = prompt('새 단원 이름을 입력하세요:', nextNum + '단원. ');
     if (!title || !title.trim()) return;
     const uId = 'u_' + Date.now();
     const pId = 'p_' + Date.now();
     sub.units.push({
       id: uId,
       title: title.trim(),
-      pages: [{ id: pId, title: `${nextNum}-1 개념 정리`, notes: [] }]
+      pages: [{ id: pId, title: nextNum + '-1 개념 정리', notes: [] }]
     });
     state.activeUnitId = uId;
     state.activePageId = pId;
@@ -1412,10 +1403,10 @@
     unit.pages.forEach(page => {
       const tab = document.createElement('div');
       tab.className = 'page-tab' + (page.id === state.activePageId ? ' active' : '');
-      tab.innerHTML = `
-        ${escapeHTML(page.title)}
-        ${unit.pages.length > 1 ? `${page.id}')" style="font-size:0.75rem; opacity:0.6; margin-left:4px;" title="페이지 삭제">✕` : ''}
-      `;
+      const delBtnHTML = unit.pages.length > 1
+        ? ' + page.id + '\')" style="font-size:0.75rem; opacity:0.6; margin-left:4px;" title="페이지 삭제">✕'
+        : '';
+      tab.innerHTML = '' + escapeHTML(page.title) + '' + delBtnHTML;
       tab.onclick = () => {
         state.activePageId = page.id;
         closeEditor();
@@ -1438,7 +1429,7 @@
     if (!unit) return;
     const unitIdx = getActiveSubject().units.indexOf(unit) + 1;
     const nextSubNum = unit.pages.length + 1;
-    const title = prompt('새 세부 페이지 이름:', `${unitIdx}-${nextSubNum} `);
+    const title = prompt('새 세부 페이지 이름:', unitIdx + '-' + nextSubNum + ' ');
     if (!title || !title.trim()) return;
     const pId = 'p_' + Date.now();
     unit.pages.push({ id: pId, title: title.trim(), notes: [] });
@@ -1485,11 +1476,10 @@
     container.innerHTML = '';
 
     if (page.notes.length === 0) {
-      container.innerHTML = `
-        
-          아직 작성된 노트가 없습니다.우측 상단의 [+ 새 노트 작성] 버튼을 눌러 핵심 내용을 정리해 보세요.
-        
-      `;
+      container.innerHTML =
+        '' +
+          '아직 작성된 노트가 없습니다.우측 상단의 [+ 새 노트 작성] 버튼을 눌러 핵심 내용을 정리해 보세요.' +
+        '';
       return;
     }
 
@@ -1502,27 +1492,26 @@
       if (note.image || note.audio) {
         mediaHTML += '';
         if (note.image) {
-          mediaHTML += `${note.image}" alt="첨부 이미지" onclick="openLightbox('${note.image}')">`;
+          mediaHTML += ' + note.image + '" alt="첨부 이미지" onclick="openLightbox(\'' + note.image + '\')">';
         }
         if (note.audio) {
-          mediaHTML += `${note.audio}">`;
+          mediaHTML += ' + note.audio + '">';
         }
         mediaHTML += '';
       }
 
-      card.innerHTML = `
-        
-          ${escapeHTML(labelObj.emoji)} ${escapeHTML(labelObj.name)}
-          
-            ${idx === 0 ? 'disabled' : ''} onclick="moveNote(${idx}, -1)" title="위로">▲
-            ${idx === page.notes.length - 1 ? 'disabled' : ''} onclick="moveNote(${idx}, 1)" title="아래로">▼
-            ${note.id}')">✏️ 수정
-            ${note.id}')">삭제
-          
-        
-        ${formatNoteContent(note.html)}
-        ${mediaHTML}
-      `;
+      card.innerHTML =
+        '' +
+          '' + escapeHTML(labelObj.emoji) + ' ' + escapeHTML(labelObj.name) + '' +
+          '' +
+            ' + (idx === 0 ? 'disabled' : '') + ' onclick="moveNote(' + idx + ', -1)" title="위로">▲' +
+            ' + (idx === page.notes.length - 1 ? 'disabled' : '') + ' onclick="moveNote(' + idx + ', 1)" title="아래로">▼' +
+            ' + note.id + '\')">✏️ 수정' +
+            ' + note.id + '\')">삭제' +
+          '' +
+        '' +
+        '' + formatNoteContent(note.html) + '' +
+        mediaHTML;
       container.appendChild(card);
     });
 
@@ -1589,10 +1578,9 @@
 
       const unitHeader = document.createElement('label');
       unitHeader.style.cssText = 'display:flex; align-items:center; gap:6px; font-weight:700; font-size:0.88rem; cursor:pointer; padding:3px 0;';
-      unitHeader.innerHTML = `
-        ${unit.id}" onchange="toggleUnitPrintPages('${unit.id}', this.checked)">
-        📂 ${escapeHTML(unit.title)}
-      `;
+      unitHeader.innerHTML =
+        ' + unit.id + '" onchange="toggleUnitPrintPages(\'' + unit.id + '\', this.checked)">' +
+        '📂 ' + escapeHTML(unit.title) + '';
       unitDiv.appendChild(unitHeader);
 
       const pageList = document.createElement('div');
@@ -1602,10 +1590,9 @@
         const isCurrent = page.id === state.activePageId;
         const pLabel = document.createElement('label');
         pLabel.style.cssText = 'display:flex; align-items:center; gap:6px; font-size:0.84rem; color:var(--text-secondary); cursor:pointer;';
-        pLabel.innerHTML = `
-          ${unit.id}" data-page-id="${page.id}" ${isCurrent ? 'checked' : ''} onchange="syncUnitCheckbox('${unit.id}')">
-          📄 ${escapeHTML(page.title)} (${page.notes.length}개 노트)
-        `;
+        pLabel.innerHTML =
+          ' + unit.id + '" data-page-id="' + page.id + '" ' + (isCurrent ? 'checked' : '') + ' onchange="syncUnitCheckbox(\'' + unit.id + '\')">' +
+          '📄 ' + escapeHTML(page.title) + ' (' + page.notes.length + '개 노트)';
         pageList.appendChild(pLabel);
       });
 
@@ -1618,14 +1605,14 @@
   }
 
   function toggleUnitPrintPages(unitId, checked) {
-    document.querySelectorAll(`.print-page-cb[data-unit-id="${unitId}"]`).forEach(cb => {
+    document.querySelectorAll('.print-page-cb[data-unit-id="' + unitId + '"]').forEach(cb => {
       cb.checked = checked;
     });
   }
 
   function syncUnitCheckbox(unitId) {
-    const pageCbs = Array.from(document.querySelectorAll(`.print-page-cb[data-unit-id="${unitId}"]`));
-    const unitCb = document.querySelector(`.print-unit-cb[data-unit-id="${unitId}"]`);
+    const pageCbs = Array.from(document.querySelectorAll('.print-page-cb[data-unit-id="' + unitId + '"]'));
+    const unitCb = document.querySelector('.print-unit-cb[data-unit-id="' + unitId + '"]');
     if (unitCb && pageCbs.length > 0) {
       unitCb.checked = pageCbs.every(cb => cb.checked);
     }
@@ -1654,58 +1641,56 @@
     const todayStr = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
     const modeLabel = mode === 'blank' ? '암기 테스트지' : '핵심 정리본';
 
-    let html = `
-      
-        
-          ${sub.color || '#3b82f6'}; margin-bottom:2px;">[${escapeHTML(sub.name)}] ${modeLabel}
-          ${escapeHTML(state.appTitle)}
-        
-        
-          출력일: ${todayStr}
-          선택 페이지: ${checkedPageIds.size}개
-        
-      
-    `;
+    let html =
+      '' +
+        '' +
+          ' + (sub.color || '#3b82f6') + '; margin-bottom:2px;">[' + escapeHTML(sub.name) + '] ' + modeLabel + '' +
+          '' + escapeHTML(state.appTitle) + '' +
+        '' +
+        '' +
+          '출력일: ' + todayStr + '' +
+          '선택 페이지: ' + checkedPageIds.size + '개' +
+        '' +
+      '';
 
     sub.units.forEach(unit => {
       const selectedPages = unit.pages.filter(p => checkedPageIds.has(p.id));
       if (selectedPages.length === 0) return;
 
-      html += ``;
-      html += `${escapeHTML(unit.title)}`;
+      html += '';
+      html += '' + escapeHTML(unit.title) + '';
 
       selectedPages.forEach(page => {
-        html += ``;
-        html += `${escapeHTML(page.title)}`;
+        html += '';
+        html += '' + escapeHTML(page.title) + '';
 
         if (page.notes.length === 0) {
-          html += `작성된 노트 내용이 없습니다.`;
+          html += '작성된 노트 내용이 없습니다.';
         } else {
           page.notes.forEach(note => {
             const labelObj = state.labels.find(l => l.id === note.labelId) || { emoji: '📝', name: '메모' };
-            html += ``;
-            html += `${escapeHTML(labelObj.emoji)} ${escapeHTML(labelObj.name)}`;
-            html += `${formatNoteContent(note.html)}`;
+            html += '';
+            html += '' + escapeHTML(labelObj.emoji) + ' ' + escapeHTML(labelObj.name) + '';
+            html += '' + formatNoteContent(note.html) + '';
             if (note.image) {
-              html += `${note.image}" alt="첨부 이미지">`;
+              html += ' + note.image + '" alt="첨부 이미지">';
             }
             if (note.audio) {
-              html += `🎧 오디오 파일이 첨부된 노트입니다. (앱에서 재생 가능)`;
+              html += '🎧 오디오 파일이 첨부된 노트입니다. (앱에서 재생 가능)';
             }
-            html += ``;
+            html += '';
           });
         }
 
-        html += ``;
+        html += '';
       });
 
-      html += ``;
+      html += '';
     });
 
     printArea.innerHTML = html;
     closeModal('printModal');
 
-    // 렌더링 반영 후 브라우저 인쇄 다이얼로그 호출
     setTimeout(() => {
       window.print();
     }, 150);
@@ -1720,7 +1705,7 @@
     const editor = document.getElementById('richEditor');
 
     select.innerHTML = state.labels.map(l =>
-      `${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}`
+      ' + l.id + '">' + escapeHTML(l.emoji) + ' ' + escapeHTML(l.name) + ''
     ).join('');
 
     if (noteToEdit) {
@@ -1785,7 +1770,7 @@
       document.execCommand('createLink', false, url.trim());
     } else {
       const text = prompt('표시할 링크 이름:', url.trim()) || url.trim();
-      document.execCommand('insertHTML', false, `${escapeHTML(url.trim())}" target="_blank" rel="noopener noreferrer">${escapeHTML(text)}`);
+      document.execCommand('insertHTML', false, ' + escapeHTML(url.trim()) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(text) + '');
     }
   }
 
@@ -1855,7 +1840,7 @@
     if (tempImageData) parts.push('🖼️ 이미지 첨부됨');
     if (tempAudioData) parts.push('🎧 오디오 첨부됨');
     document.getElementById('attachmentStatus').innerHTML = parts.length
-      ? `${parts.join(' / ')} 첨부 제거`
+      ? parts.join(' / ') + ' 첨부 제거'
       : '';
   }
 
@@ -1934,11 +1919,10 @@
     state.labels.forEach(lbl => {
       const row = document.createElement('div');
       row.className = 'manage-row';
-      row.innerHTML = `
-        ${escapeHTML(lbl.emoji)}" style="max-width:46px; text-align:center;" onchange="updateLabel('${lbl.id}', 'emoji', this.value)">
-        ${escapeHTML(lbl.name)}" onchange="updateLabel('${lbl.id}', 'name', this.value)">
-        ${lbl.id}')">삭제
-      `;
+      row.innerHTML =
+        ' + escapeHTML(lbl.emoji) + '" style="max-width:46px; text-align:center;" onchange="updateLabel(\'' + lbl.id + '\', \'emoji\', this.value)">' +
+        ' + escapeHTML(lbl.name) + '" onchange="updateLabel(\'' + lbl.id + '\', \'name\', this.value)">' +
+        ' + lbl.id + '\')">삭제';
       list.appendChild(row);
     });
   }
@@ -1951,7 +1935,7 @@
       renderNotes();
       if (document.getElementById('editorBox').style.display === 'block') {
         document.getElementById('noteLabelSelect').innerHTML = state.labels.map(l =>
-          `${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}`
+          ' + l.id + '">' + escapeHTML(l.emoji) + ' ' + escapeHTML(l.name) + ''
         ).join('');
       }
     }
@@ -1989,7 +1973,7 @@
     const a = document.createElement('a');
     const dateStr = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `${state.appTitle.replace(/\s+/g, '_')}_${dateStr}.json`;
+    a.download = state.appTitle.replace(/\s+/g, '_') + '_' + dateStr + '.json';
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -2029,12 +2013,9 @@
   }
 
   function escapeHTML(str) {
-    return String(str)
-      .replace(/&/g, '&')
-      .replace(/, '<')
-      .replace(/>/g, '>')
-      .replace(/"/g, '"')
-      .replace(/'/g, ''');
+    const div = document.createElement('div');
+    div.textContent = String(str);
+    return div.innerHTML;
   }
 </script>
 </body>
