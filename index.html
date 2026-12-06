@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html>
 <html lang="ko" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -534,7 +534,7 @@
     border: 1px solid var(--border-color);
     border-radius: 12px;
     width: 92%;
-    max-width: 480px;
+    max-width: 500px;
     padding: 20px;
     box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     max-height: 85vh;
@@ -556,6 +556,34 @@
     width: 30px; height: 30px; border: none; background: none; cursor: pointer; padding: 0;
   }
 
+  /* 인쇄 선택 트리 UI */
+  .print-tree-box {
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 10px;
+    background: var(--bg-sidebar);
+    margin: 10px 0;
+  }
+  .print-option-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 10px;
+    background: var(--bg-sidebar);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+  }
+  .print-option-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
   /* 이미지 확대 뷰어 */
   .lightbox {
     position: fixed; inset: 0; background: rgba(0,0,0,0.85);
@@ -563,6 +591,158 @@
   }
   .lightbox.open { display: flex; }
   .lightbox img { max-width: 92%; max-height: 92%; border-radius: 6px; }
+
+  /* 평소에는 숨겨지는 인쇄 전용 영역 */
+  #printArea { display: none; }
+
+  /* =========================================================
+     [인쇄 / PDF 출력 전용 스타일] 교재형 레이아웃 최적화
+     ========================================================= */
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 15mm 14mm;
+    }
+
+    html, body {
+      height: auto !important;
+      overflow: visible !important;
+      background: #ffffff !important;
+      color: #111827 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    /* 앱 UI 전체 숨김 */
+    header, .subject-bar, .workspace, .modal-backdrop, .lightbox {
+      display: none !important;
+    }
+
+    /* 인쇄 전용 영역 표시 */
+    #printArea {
+      display: block !important;
+      width: 100%;
+    }
+
+    .print-doc-header {
+      border-bottom: 2.5px solid #1e293b;
+      padding-bottom: 10px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .print-doc-title {
+      font-size: 18pt;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+    .print-doc-meta {
+      font-size: 9.5pt;
+      color: #475569;
+      text-align: right;
+    }
+
+    .print-unit-block {
+      margin-bottom: 24px;
+    }
+    .print-unit-heading {
+      font-size: 13pt;
+      font-weight: 700;
+      color: #1e293b;
+      background: #f1f5f9;
+      border-left: 4px solid #3b82f6;
+      padding: 6px 12px;
+      margin-bottom: 14px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    .print-page-section {
+      margin-bottom: 20px;
+    }
+    .print-page-heading {
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 1.5px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    /* 노트 카드: 페이지 중간 잘림 방지 */
+    .print-note-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 11px 14px;
+      margin-bottom: 11px;
+      background: #ffffff;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .print-note-tag {
+      display: inline-block;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 1px 8px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+    }
+    .print-note-body {
+      font-size: 10pt;
+      line-height: 1.65;
+      color: #1e293b;
+    }
+    .print-note-body ul, .print-note-body ol {
+      padding-left: 20px;
+      margin: 4px 0;
+    }
+
+    /* 인쇄 시 빈칸 스타일 - 시험지 모드 (글자 숨기고 밑줄 빈칸 제공) */
+    #printArea.mode-blank .cloze-blank {
+      background: transparent !important;
+      color: transparent !important;
+      border: none !important;
+      border-bottom: 1.5px solid #1e293b !important;
+      border-radius: 0 !important;
+      padding: 0 6px !important;
+      margin: 0 2px !important;
+      display: inline-block;
+      min-width: 48px;
+    }
+
+    /* 인쇄 시 빈칸 스타일 - 정답지 모드 (정답 글자 강조) */
+    #printArea.mode-answer .cloze-blank {
+      background: #eff6ff !important;
+      color: #1d4ed8 !important;
+      font-weight: 700 !important;
+      border: 1px solid #93c5fd !important;
+      border-radius: 3px !important;
+      padding: 0 5px !important;
+    }
+
+    .print-media-img {
+      max-width: 85%;
+      max-height: 240px;
+      object-fit: contain;
+      margin-top: 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      display: block;
+    }
+    .print-audio-note {
+      margin-top: 6px;
+      font-size: 8.5pt;
+      color: #64748b;
+      font-style: italic;
+    }
+  }
 
   @media (max-width: 768px) {
     aside { width: 200px; }
@@ -587,14 +767,15 @@
       <button class="theme-btn" data-set-theme="dark" onclick="setTheme('dark')">다크</button>
     </div>
     <button class="btn" id="toggleClozeBtn" onclick="toggleAllCloze()">👁️ 정답 모두 보기</button>
+    <button class="btn" onclick="openPrintModal()" title="선택한 페이지를 교재처럼 깔끔하게 인쇄하거나 PDF로 저장합니다">🖨️ 인쇄/PDF 출력</button>
     <button class="btn" onclick="openBackupModal()">💾 백업/동기화</button>
   </div>
 </header>
 
-<!-- 과목 탭 바 -->
+
 <div class="subject-bar" id="subjectBar"></div>
 
-<!-- 메인 작업 영역 -->
+
 <div class="workspace">
   <aside>
     <div class="sidebar-header">
@@ -608,10 +789,10 @@
   </aside>
 
   <main>
-    <!-- 세부 페이지 탭 -->
+    
     <div class="page-tab-bar" id="pageTabBar"></div>
 
-    <!-- 본문 스크롤 영역 -->
+    
     <div class="content-scroll">
       <div class="page-header-bar">
         <div class="page-title-area">
@@ -621,7 +802,7 @@
         <button class="btn btn-primary" id="openEditorBtn" onclick="openEditor()">+ 새 노트 작성</button>
       </div>
 
-      <!-- 작성/수정 에디터 -->
+      
       <div class="editor-box" id="editorBox" style="display:none;">
         <div class="editor-top-row">
           <div style="display:flex; align-items:center; gap:8px;">
@@ -702,13 +883,54 @@
         </div>
       </div>
 
-      <!-- 노트 목록 -->
+      
       <div id="notesContainer"></div>
     </div>
   </main>
 </div>
 
-<!-- 과목 관리 모달 -->
+
+<div class="modal-backdrop" id="printModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>🖨️ 교재형 학습지 인쇄 / PDF 출력</h3>
+      <button class="btn btn-sm" onclick="closeModal('printModal')">✕</button>
+    </div>
+
+    <div style="font-size:0.85rem; font-weight:700; margin-bottom:6px;">1. 암기 빈칸 출력 방식</div>
+    <div class="print-option-group">
+      <label>
+        <input type="radio" name="printClozeMode" value="answer" checked>
+        <span><b>정답지 모드</b> (빈칸 정답이 강조 표시된 단권화 요약집 형태)</span>
+      </label>
+      <label>
+        <input type="radio" name="printClozeMode" value="blank">
+        <span><b>시험지 모드</b> (빈칸이 밑줄 공란으로 출력되어 셀프 테스트 가능)</span>
+      </label>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+      <span style="font-size:0.85rem; font-weight:700;">2. 출력할 페이지 선택 (<span id="printSubjectName"></span>)</span>
+      <div style="display:flex; gap:4px;">
+        <button class="btn btn-sm" onclick="toggleAllPrintPages(true)">전체 선택</button>
+        <button class="btn btn-sm" onclick="toggleAllPrintPages(false)">선택 해제</button>
+      </div>
+    </div>
+
+    <div class="print-tree-box" id="printPageTree"></div>
+
+    <div style="font-size:0.78rem; color:var(--text-secondary); margin-bottom:12px;">
+      💡 인쇄 창이 열리면 대상을 <b>[PDF로 저장]</b>으로 선택해 파일로 보관할 수 있습니다.
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn" onclick="closeModal('printModal')">취소</button>
+      <button class="btn btn-primary" onclick="executePrint()">🖨️ 선택한 페이지 출력하기</button>
+    </div>
+  </div>
+</div>
+
+
 <div class="modal-backdrop" id="subjectModal">
   <div class="modal">
     <div class="modal-header">
@@ -724,7 +946,7 @@
   </div>
 </div>
 
-<!-- 소제목(라벨) 관리 모달 -->
+
 <div class="modal-backdrop" id="labelModal">
   <div class="modal">
     <div class="modal-header">
@@ -740,7 +962,7 @@
   </div>
 </div>
 
-<!-- JSON 백업 및 동기화 모달 -->
+
 <div class="modal-backdrop" id="backupModal">
   <div class="modal">
     <div class="modal-header">
@@ -760,10 +982,13 @@
   </div>
 </div>
 
-<!-- 이미지 확대 뷰어 -->
+
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
   <img id="lightboxImg" src="" alt="확대 이미지">
 </div>
+
+
+<div id="printArea"></div>
 
 <script>
   const DB_NAME = 'SmartStudyNotebookDB';
@@ -896,17 +1121,17 @@
     document.title = state.appTitle;
     const container = document.getElementById('titleContainer');
     container.innerHTML = `
-      <div class="app-title-wrap" onclick="startEditAppTitle()" title="클릭하여 노트 제목 수정">
-        <span class="app-title">${escapeHTML(state.appTitle)}</span>
-        <span style="font-size:0.85rem; opacity:0.65;">✏️</span>
-      </div>
+      
+        ${escapeHTML(state.appTitle)}
+        ✏️
+      
     `;
   }
 
   function startEditAppTitle() {
     const container = document.getElementById('titleContainer');
     container.innerHTML = `
-      <input type="text" id="appTitleInput" class="app-title-input" value="${escapeHTML(state.appTitle)}"
+      ${escapeHTML(state.appTitle)}"
         onblur="finishEditAppTitle()" onkeydown="if(event.key==='Enter') finishEditAppTitle()">
     `;
     const input = document.getElementById('appTitleInput');
@@ -961,7 +1186,7 @@
     state.subjects.forEach(sub => {
       const btn = document.createElement('button');
       btn.className = 'subject-tab' + (sub.id === state.activeSubjectId ? ' active' : '');
-      btn.innerHTML = `<span class="subject-dot" style="background:${sub.color || '#3b82f6'};"></span>${escapeHTML(sub.name)}`;
+      btn.innerHTML = `${sub.color || '#3b82f6'};">${escapeHTML(sub.name)}`;
       btn.onclick = () => {
         state.activeSubjectId = sub.id;
         const firstUnit = sub.units[0];
@@ -1000,13 +1225,13 @@
       const row = document.createElement('div');
       row.className = 'manage-row';
       row.innerHTML = `
-        <div style="display:flex; flex-direction:column; gap:2px;">
-          <button class="btn btn-sm" style="padding:1px 5px; font-size:0.7rem;" ${idx === 0 ? 'disabled' : ''} onclick="moveSubject(${idx}, -1)" title="앞으로 이동">▲</button>
-          <button class="btn btn-sm" style="padding:1px 5px; font-size:0.7rem;" ${idx === state.subjects.length - 1 ? 'disabled' : ''} onclick="moveSubject(${idx}, 1)" title="뒤로 이동">▼</button>
-        </div>
-        <input type="color" value="${sub.color || '#3b82f6'}" title="과목 원 색상 변경" onchange="updateSubjectColor('${sub.id}', this.value)">
-        <input type="text" value="${escapeHTML(sub.name)}" onchange="renameSubject('${sub.id}', this.value)">
-        <button class="btn btn-sm btn-danger" onclick="deleteSubject('${sub.id}')">삭제</button>
+        
+          ${idx === 0 ? 'disabled' : ''} onclick="moveSubject(${idx}, -1)" title="앞으로 이동">▲
+          ${idx === state.subjects.length - 1 ? 'disabled' : ''} onclick="moveSubject(${idx}, 1)" title="뒤로 이동">▼
+        
+        ${sub.color || '#3b82f6'}" title="과목 원 색상 변경" onchange="updateSubjectColor('${sub.id}', this.value)">
+        ${escapeHTML(sub.name)}" onchange="renameSubject('${sub.id}', this.value)">
+        ${sub.id}')">삭제
       `;
       list.appendChild(row);
     });
@@ -1096,11 +1321,11 @@
       const unitRow = document.createElement('div');
       unitRow.className = 'unit-item' + (isUnitActive ? ' active' : '');
       unitRow.innerHTML = `
-        <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📂 ${escapeHTML(unit.title)}</span>
-        <div class="unit-actions" onclick="event.stopPropagation()">
-          <button onclick="renameUnit('${unit.id}')" title="단원명 수정">✏️</button>
-          <button onclick="deleteUnit('${unit.id}')" title="단원 삭제">🗑️</button>
-        </div>
+        📂 ${escapeHTML(unit.title)}
+        
+          ${unit.id}')" title="단원명 수정">✏️
+          ${unit.id}')" title="단원 삭제">🗑️
+        
       `;
       unitRow.onclick = () => {
         state.activeUnitId = unit.id;
@@ -1116,7 +1341,7 @@
       unit.pages.forEach(page => {
         const pItem = document.createElement('div');
         pItem.className = 'subpage-tree-item' + (page.id === state.activePageId ? ' active' : '');
-        pItem.innerHTML = `<span>📄 ${escapeHTML(page.title)}</span>`;
+        pItem.innerHTML = `📄 ${escapeHTML(page.title)}`;
         pItem.onclick = () => {
           state.activeUnitId = unit.id;
           state.activePageId = page.id;
@@ -1189,8 +1414,8 @@
       const tab = document.createElement('div');
       tab.className = 'page-tab' + (page.id === state.activePageId ? ' active' : '');
       tab.innerHTML = `
-        <span>${escapeHTML(page.title)}</span>
-        ${unit.pages.length > 1 ? `<span onclick="event.stopPropagation(); deletePage('${page.id}')" style="font-size:0.75rem; opacity:0.6; margin-left:4px;" title="페이지 삭제">✕</span>` : ''}
+        ${escapeHTML(page.title)}
+        ${unit.pages.length > 1 ? `${page.id}')" style="font-size:0.75rem; opacity:0.6; margin-left:4px;" title="페이지 삭제">✕` : ''}
       `;
       tab.onclick = () => {
         state.activePageId = page.id;
@@ -1262,9 +1487,9 @@
 
     if (page.notes.length === 0) {
       container.innerHTML = `
-        <div style="text-align:center; padding:50px 20px; color:var(--text-muted); border:1px dashed var(--border-color); border-radius:10px;">
-          아직 작성된 노트가 없습니다.<br>우측 상단의 <b>[+ 새 노트 작성]</b> 버튼을 눌러 핵심 내용을 정리해 보세요.
-        </div>
+        
+          아직 작성된 노트가 없습니다.우측 상단의 [+ 새 노트 작성] 버튼을 눌러 핵심 내용을 정리해 보세요.
+        
       `;
       return;
     }
@@ -1276,27 +1501,27 @@
 
       let mediaHTML = '';
       if (note.image || note.audio) {
-        mediaHTML += '<div class="note-media">';
+        mediaHTML += '';
         if (note.image) {
-          mediaHTML += `<img src="${note.image}" alt="첨부 이미지" onclick="openLightbox('${note.image}')">`;
+          mediaHTML += `${note.image}" alt="첨부 이미지" onclick="openLightbox('${note.image}')">`;
         }
         if (note.audio) {
-          mediaHTML += `<audio controls src="${note.audio}"></audio>`;
+          mediaHTML += `${note.audio}">`;
         }
-        mediaHTML += '</div>';
+        mediaHTML += '';
       }
 
       card.innerHTML = `
-        <div class="note-card-header">
-          <span class="note-tag">${escapeHTML(labelObj.emoji)} ${escapeHTML(labelObj.name)}</span>
-          <div class="note-card-actions">
-            <button class="btn btn-sm" ${idx === 0 ? 'disabled' : ''} onclick="moveNote(${idx}, -1)" title="위로">▲</button>
-            <button class="btn btn-sm" ${idx === page.notes.length - 1 ? 'disabled' : ''} onclick="moveNote(${idx}, 1)" title="아래로">▼</button>
-            <button class="btn btn-sm" onclick="editNote('${note.id}')">✏️ 수정</button>
-            <button class="btn btn-sm btn-danger" onclick="deleteNote('${note.id}')">삭제</button>
-          </div>
-        </div>
-        <div class="note-body">${formatNoteContent(note.html)}</div>
+        
+          ${escapeHTML(labelObj.emoji)} ${escapeHTML(labelObj.name)}
+          
+            ${idx === 0 ? 'disabled' : ''} onclick="moveNote(${idx}, -1)" title="위로">▲
+            ${idx === page.notes.length - 1 ? 'disabled' : ''} onclick="moveNote(${idx}, 1)" title="아래로">▼
+            ${note.id}')">✏️ 수정
+            ${note.id}')">삭제
+          
+        
+        ${formatNoteContent(note.html)}
         ${mediaHTML}
       `;
       container.appendChild(card);
@@ -1348,13 +1573,155 @@
     });
   }
 
+  /* =========================================================
+     인쇄 / PDF 출력 기능 구현
+     ========================================================= */
+  function openPrintModal() {
+    const sub = getActiveSubject();
+    if (!sub) return;
+    document.getElementById('printSubjectName').textContent = sub.name;
+
+    const treeContainer = document.getElementById('printPageTree');
+    treeContainer.innerHTML = '';
+
+    sub.units.forEach(unit => {
+      const unitDiv = document.createElement('div');
+      unitDiv.style.marginBottom = '10px';
+
+      const unitHeader = document.createElement('label');
+      unitHeader.style.cssText = 'display:flex; align-items:center; gap:6px; font-weight:700; font-size:0.88rem; cursor:pointer; padding:3px 0;';
+      unitHeader.innerHTML = `
+        ${unit.id}" onchange="toggleUnitPrintPages('${unit.id}', this.checked)">
+        📂 ${escapeHTML(unit.title)}
+      `;
+      unitDiv.appendChild(unitHeader);
+
+      const pageList = document.createElement('div');
+      pageList.style.cssText = 'padding-left:20px; display:flex; flex-direction:column; gap:4px; margin-top:4px;';
+
+      unit.pages.forEach(page => {
+        const isCurrent = page.id === state.activePageId;
+        const pLabel = document.createElement('label');
+        pLabel.style.cssText = 'display:flex; align-items:center; gap:6px; font-size:0.84rem; color:var(--text-secondary); cursor:pointer;';
+        pLabel.innerHTML = `
+          ${unit.id}" data-page-id="${page.id}" ${isCurrent ? 'checked' : ''} onchange="syncUnitCheckbox('${unit.id}')">
+          📄 ${escapeHTML(page.title)} (${page.notes.length}개 노트)
+        `;
+        pageList.appendChild(pLabel);
+      });
+
+      unitDiv.appendChild(pageList);
+      treeContainer.appendChild(unitDiv);
+      syncUnitCheckbox(unit.id);
+    });
+
+    document.getElementById('printModal').classList.add('open');
+  }
+
+  function toggleUnitPrintPages(unitId, checked) {
+    document.querySelectorAll(`.print-page-cb[data-unit-id="${unitId}"]`).forEach(cb => {
+      cb.checked = checked;
+    });
+  }
+
+  function syncUnitCheckbox(unitId) {
+    const pageCbs = Array.from(document.querySelectorAll(`.print-page-cb[data-unit-id="${unitId}"]`));
+    const unitCb = document.querySelector(`.print-unit-cb[data-unit-id="${unitId}"]`);
+    if (unitCb && pageCbs.length > 0) {
+      unitCb.checked = pageCbs.every(cb => cb.checked);
+    }
+  }
+
+  function toggleAllPrintPages(checked) {
+    document.querySelectorAll('.print-unit-cb, .print-page-cb').forEach(cb => {
+      cb.checked = checked;
+    });
+  }
+
+  function executePrint() {
+    const checkedPageIds = new Set(
+      Array.from(document.querySelectorAll('.print-page-cb:checked')).map(cb => cb.dataset.pageId)
+    );
+    if (checkedPageIds.size === 0) {
+      alert('출력할 세부 페이지를 최소 1개 이상 선택해 주세요.');
+      return;
+    }
+
+    const mode = document.querySelector('input[name="printClozeMode"]:checked').value;
+    const sub = getActiveSubject();
+    const printArea = document.getElementById('printArea');
+    printArea.className = mode === 'blank' ? 'mode-blank' : 'mode-answer';
+
+    const todayStr = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+    const modeLabel = mode === 'blank' ? '암기 테스트지' : '핵심 정리본';
+
+    let html = `
+      
+        
+          ${sub.color || '#3b82f6'}; margin-bottom:2px;">[${escapeHTML(sub.name)}] ${modeLabel}
+          ${escapeHTML(state.appTitle)}
+        
+        
+          출력일: ${todayStr}
+          선택 페이지: ${checkedPageIds.size}개
+        
+      
+    `;
+
+    sub.units.forEach(unit => {
+      const selectedPages = unit.pages.filter(p => checkedPageIds.has(p.id));
+      if (selectedPages.length === 0) return;
+
+      html += ``;
+      html += `${escapeHTML(unit.title)}`;
+
+      selectedPages.forEach(page => {
+        html += ``;
+        html += `${escapeHTML(page.title)}`;
+
+        if (page.notes.length === 0) {
+          html += `작성된 노트 내용이 없습니다.`;
+        } else {
+          page.notes.forEach(note => {
+            const labelObj = state.labels.find(l => l.id === note.labelId) || { emoji: '📝', name: '메모' };
+            html += ``;
+            html += `${escapeHTML(labelObj.emoji)} ${escapeHTML(labelObj.name)}`;
+            html += `${formatNoteContent(note.html)}`;
+            if (note.image) {
+              html += `${note.image}" alt="첨부 이미지">`;
+            }
+            if (note.audio) {
+              html += `🎧 오디오 파일이 첨부된 노트입니다. (앱에서 재생 가능)`;
+            }
+            html += ``;
+          });
+        }
+
+        html += ``;
+      });
+
+      html += ``;
+    });
+
+    printArea.innerHTML = html;
+    closeModal('printModal');
+
+    // 렌더링 반영 후 브라우저 인쇄 다이얼로그 호출
+    setTimeout(() => {
+      window.print();
+    }, 150);
+  }
+
+  /* =========================================================
+     에디터 및 노트 관리 함수
+     ========================================================= */
   function openEditor(noteToEdit = null) {
     const box = document.getElementById('editorBox');
     const select = document.getElementById('noteLabelSelect');
     const editor = document.getElementById('richEditor');
 
     select.innerHTML = state.labels.map(l =>
-      `<option value="${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}</option>`
+      `${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}`
     ).join('');
 
     if (noteToEdit) {
@@ -1419,7 +1786,7 @@
       document.execCommand('createLink', false, url.trim());
     } else {
       const text = prompt('표시할 링크 이름:', url.trim()) || url.trim();
-      document.execCommand('insertHTML', false, `<a href="${escapeHTML(url.trim())}" target="_blank" rel="noopener noreferrer">${escapeHTML(text)}</a>`);
+      document.execCommand('insertHTML', false, `${escapeHTML(url.trim())}" target="_blank" rel="noopener noreferrer">${escapeHTML(text)}`);
     }
   }
 
@@ -1438,7 +1805,6 @@
     sel.removeAllRanges();
   }
 
-  // 선택한 영역 또는 커서가 위치한 빈칸을 일반 텍스트로 복원
   function unwrapSelectionCloze() {
     const editor = document.getElementById('richEditor');
     const sel = window.getSelection();
@@ -1447,7 +1813,6 @@
     const range = sel.getRangeAt(0);
     let unwrapped = false;
 
-    // 1. 커서가 빈칸 내부에 있거나, 단일 빈칸을 선택한 경우
     let node = range.commonAncestorContainer;
     if (node.nodeType === Node.TEXT_NODE) node = node.parentElement;
     const closestCloze = node && node.closest ? node.closest('.cloze-blank') : null;
@@ -1457,7 +1822,6 @@
       closestCloze.parentNode.replaceChild(textNode, closestCloze);
       unwrapped = true;
     } else {
-      // 2. 드래그 범위 안에 포함된 모든 빈칸을 일괄 해제
       const allClozes = Array.from(editor.querySelectorAll('.cloze-blank'));
       allClozes.forEach(el => {
         if (sel.containsNode(el, true)) {
@@ -1492,7 +1856,7 @@
     if (tempImageData) parts.push('🖼️ 이미지 첨부됨');
     if (tempAudioData) parts.push('🎧 오디오 첨부됨');
     document.getElementById('attachmentStatus').innerHTML = parts.length
-      ? `${parts.join(' / ')} <button class="btn btn-sm" onclick="clearAttachments()">첨부 제거</button>`
+      ? `${parts.join(' / ')} 첨부 제거`
       : '';
   }
 
@@ -1572,9 +1936,9 @@
       const row = document.createElement('div');
       row.className = 'manage-row';
       row.innerHTML = `
-        <input type="text" value="${escapeHTML(lbl.emoji)}" style="max-width:46px; text-align:center;" onchange="updateLabel('${lbl.id}', 'emoji', this.value)">
-        <input type="text" value="${escapeHTML(lbl.name)}" onchange="updateLabel('${lbl.id}', 'name', this.value)">
-        <button class="btn btn-sm btn-danger" onclick="deleteLabel('${lbl.id}')">삭제</button>
+        ${escapeHTML(lbl.emoji)}" style="max-width:46px; text-align:center;" onchange="updateLabel('${lbl.id}', 'emoji', this.value)">
+        ${escapeHTML(lbl.name)}" onchange="updateLabel('${lbl.id}', 'name', this.value)">
+        ${lbl.id}')">삭제
       `;
       list.appendChild(row);
     });
@@ -1588,7 +1952,7 @@
       renderNotes();
       if (document.getElementById('editorBox').style.display === 'block') {
         document.getElementById('noteLabelSelect').innerHTML = state.labels.map(l =>
-          `<option value="${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}</option>`
+          `${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}`
         ).join('');
       }
     }
@@ -1667,11 +2031,11 @@
 
   function escapeHTML(str) {
     return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+      .replace(/&/g, '&')
+      .replace(/, '<')
+      .replace(/>/g, '>')
+      .replace(/"/g, '"')
+      .replace(/'/g, ''');
   }
 </script>
 </body>
