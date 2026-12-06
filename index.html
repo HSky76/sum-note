@@ -417,7 +417,7 @@
     user-select: text;
   }
 
-  /* 에디터 내부에서는 빈칸 내용을 직접 수정할 수 있도록 점선 박스로 표시 */
+  /* 에디터 내부 빈칸 표시 */
   .rich-editor .cloze-blank {
     background-color: var(--accent-soft);
     color: var(--accent);
@@ -592,7 +592,6 @@
   .lightbox.open { display: flex; }
   .lightbox img { max-width: 92%; max-height: 92%; border-radius: 6px; }
 
-  /* 평소에는 숨겨지는 인쇄 전용 영역 */
   #printArea { display: none; }
 
   /* =========================================================
@@ -613,12 +612,10 @@
       print-color-adjust: exact !important;
     }
 
-    /* 앱 UI 전체 숨김 */
     header, .subject-bar, .workspace, .modal-backdrop, .lightbox {
       display: none !important;
     }
 
-    /* 인쇄 전용 영역 표시 */
     #printArea {
       display: block !important;
       width: 100%;
@@ -673,7 +670,6 @@
       break-after: avoid;
     }
 
-    /* 노트 카드: 페이지 중간 잘림 방지 */
     .print-note-card {
       border: 1px solid #cbd5e1;
       border-radius: 6px;
@@ -704,7 +700,6 @@
       margin: 4px 0;
     }
 
-    /* 인쇄 시 빈칸 스타일 - 시험지 모드 (글자 숨기고 밑줄 빈칸 제공) */
     #printArea.mode-blank .cloze-blank {
       background: transparent !important;
       color: transparent !important;
@@ -717,7 +712,6 @@
       min-width: 48px;
     }
 
-    /* 인쇄 시 빈칸 스타일 - 정답지 모드 (정답 글자 강조) */
     #printArea.mode-answer .cloze-blank {
       background: #eff6ff !important;
       color: #1d4ed8 !important;
@@ -883,7 +877,6 @@
   </main>
 </div>
 
-
 <div class="modal-backdrop" id="printModal">
   <div class="modal">
     <div class="modal-header">
@@ -924,7 +917,6 @@
   </div>
 </div>
 
-
 <div class="modal-backdrop" id="subjectModal">
   <div class="modal">
     <div class="modal-header">
@@ -940,7 +932,6 @@
   </div>
 </div>
 
-
 <div class="modal-backdrop" id="labelModal">
   <div class="modal">
     <div class="modal-header">
@@ -955,7 +946,6 @@
     </div>
   </div>
 </div>
-
 
 <div class="modal-backdrop" id="backupModal">
   <div class="modal">
@@ -976,11 +966,9 @@
   </div>
 </div>
 
-
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
   <img id="lightboxImg" src="" alt="확대 이미지">
 </div>
-
 
 <div id="printArea"></div>
 
@@ -1056,6 +1044,30 @@
   let tempImageData = null;
   let tempAudioData = null;
 
+  /* DOM 요소 생성 헬퍼 (스크립트 내 HTML 태그 문자열 사용 방지) */
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(k => {
+        if (k === 'className') node.className = attrs[k];
+        else if (k === 'text') node.textContent = attrs[k];
+        else if (k === 'style') node.style.cssText = attrs[k];
+        else if (k.startsWith('on') && typeof attrs[k] === 'function') {
+          node.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+        } else {
+          node.setAttribute(k, attrs[k]);
+        }
+      });
+    }
+    if (children) {
+      (Array.isArray(children) ? children : [children]).forEach(c => {
+        if (c == null) return;
+        node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+      });
+    }
+    return node;
+  }
+
   function initDB() {
     return new Promise((resolve, reject) => {
       const req = indexedDB.open(DB_NAME, DB_VERSION);
@@ -1114,19 +1126,30 @@
   function renderAppTitle() {
     document.title = state.appTitle;
     const container = document.getElementById('titleContainer');
-    container.innerHTML =
-      '' +
-        '' + escapeHTML(state.appTitle) + '' +
-        '✏️' +
-      '';
+    container.innerHTML = '';
+    const wrap = el('div', {
+      className: 'app-title-wrap',
+      title: '클릭하여 노트 제목 수정',
+      onClick: startEditAppTitle
+    }, [
+      el('span', { className: 'app-title', text: state.appTitle }),
+      el('span', { style: 'font-size:0.85rem; opacity:0.65;', text: '✏️' })
+    ]);
+    container.appendChild(wrap);
   }
 
   function startEditAppTitle() {
     const container = document.getElementById('titleContainer');
-    container.innerHTML =
-      ' + escapeHTML(state.appTitle) + '" ' +
-      'onblur="finishEditAppTitle()" onkeydown="if(event.key===\'Enter\') finishEditAppTitle()">';
-    const input = document.getElementById('appTitleInput');
+    container.innerHTML = '';
+    const input = el('input', {
+      type: 'text',
+      id: 'appTitleInput',
+      className: 'app-title-input',
+      value: state.appTitle,
+      onBlur: finishEditAppTitle,
+      onKeydown: (e) => { if (e.key === 'Enter') finishEditAppTitle(); }
+    });
+    container.appendChild(input);
     input.focus();
     input.select();
   }
@@ -1176,33 +1199,26 @@
     const bar = document.getElementById('subjectBar');
     bar.innerHTML = '';
     state.subjects.forEach(sub => {
-      const btn = document.createElement('button');
-      btn.className = 'subject-tab' + (sub.id === state.activeSubjectId ? ' active' : '');
-      btn.innerHTML = ' + (sub.color || '#3b82f6') + ';">' + escapeHTML(sub.name);
-      btn.onclick = () => {
-        state.activeSubjectId = sub.id;
-        const firstUnit = sub.units[0];
-        state.activeUnitId = firstUnit ? firstUnit.id : null;
-        state.activePageId = (firstUnit && firstUnit.pages[0]) ? firstUnit.pages[0].id : null;
-        closeEditor();
-        saveState();
-        renderAll();
-      };
+      const btn = el('button', {
+        className: 'subject-tab' + (sub.id === state.activeSubjectId ? ' active' : ''),
+        onClick: () => {
+          state.activeSubjectId = sub.id;
+          const firstUnit = sub.units[0];
+          state.activeUnitId = firstUnit ? firstUnit.id : null;
+          state.activePageId = (firstUnit && firstUnit.pages[0]) ? firstUnit.pages[0].id : null;
+          closeEditor();
+          saveState();
+          renderAll();
+        }
+      }, [
+        el('span', { className: 'subject-dot', style: 'background:' + (sub.color || '#3b82f6') + ';' }),
+        sub.name
+      ]);
       bar.appendChild(btn);
     });
 
-    const addBtn = document.createElement('button');
-    addBtn.className = 'btn btn-sm';
-    addBtn.textContent = '+ 과목';
-    addBtn.onclick = () => openSubjectModal();
-    bar.appendChild(addBtn);
-
-    const gearBtn = document.createElement('button');
-    gearBtn.className = 'btn btn-sm';
-    gearBtn.textContent = '⚙️';
-    gearBtn.title = '과목 순서 · 색상 · 이름 관리';
-    gearBtn.onclick = () => openSubjectModal();
-    bar.appendChild(gearBtn);
+    bar.appendChild(el('button', { className: 'btn btn-sm', text: '+ 과목', onClick: openSubjectModal }));
+    bar.appendChild(el('button', { className: 'btn btn-sm', text: '⚙️', title: '과목 순서 · 색상 · 이름 관리', onClick: openSubjectModal }));
   }
 
   function openSubjectModal() {
@@ -1214,16 +1230,43 @@
     const list = document.getElementById('subjectManageList');
     list.innerHTML = '';
     state.subjects.forEach((sub, idx) => {
-      const row = document.createElement('div');
-      row.className = 'manage-row';
-      row.innerHTML =
-        '' +
-          ' + (idx === 0 ? 'disabled' : '') + ' onclick="moveSubject(' + idx + ', -1)" title="앞으로 이동">▲' +
-          ' + (idx === state.subjects.length - 1 ? 'disabled' : '') + ' onclick="moveSubject(' + idx + ', 1)" title="뒤로 이동">▼' +
-        '' +
-        ' + (sub.color || '#3b82f6') + '" title="과목 원 색상 변경" onchange="updateSubjectColor(\'' + sub.id + '\', this.value)">' +
-        ' + escapeHTML(sub.name) + '" onchange="renameSubject(\'' + sub.id + '\', this.value)">' +
-        ' + sub.id + '\')">삭제';
+      const upBtn = el('button', {
+        className: 'btn btn-sm',
+        style: 'padding:1px 5px; font-size:0.7rem;',
+        text: '▲',
+        title: '앞으로 이동',
+        onClick: () => moveSubject(idx, -1)
+      });
+      if (idx === 0) upBtn.disabled = true;
+
+      const downBtn = el('button', {
+        className: 'btn btn-sm',
+        style: 'padding:1px 5px; font-size:0.7rem;',
+        text: '▼',
+        title: '뒤로 이동',
+        onClick: () => moveSubject(idx, 1)
+      });
+      if (idx === state.subjects.length - 1) downBtn.disabled = true;
+
+      const row = el('div', { className: 'manage-row' }, [
+        el('div', { style: 'display:flex; flex-direction:column; gap:2px;' }, [upBtn, downBtn]),
+        el('input', {
+          type: 'color',
+          value: sub.color || '#3b82f6',
+          title: '과목 원 색상 변경',
+          onChange: (e) => updateSubjectColor(sub.id, e.target.value)
+        }),
+        el('input', {
+          type: 'text',
+          value: sub.name,
+          onChange: (e) => renameSubject(sub.id, e.target.value)
+        }),
+        el('button', {
+          className: 'btn btn-sm btn-danger',
+          text: '삭제',
+          onClick: () => deleteSubject(sub.id)
+        })
+      ]);
       list.appendChild(row);
     });
   }
@@ -1305,40 +1348,49 @@
     if (!sub) return;
 
     sub.units.forEach((unit) => {
-      const group = document.createElement('div');
-      group.className = 'unit-group';
-
+      const group = el('div', { className: 'unit-group' });
       const isUnitActive = unit.id === state.activeUnitId;
-      const unitRow = document.createElement('div');
-      unitRow.className = 'unit-item' + (isUnitActive ? ' active' : '');
-      unitRow.innerHTML =
-        '📂 ' + escapeHTML(unit.title) + '' +
-        '' +
-          ' + unit.id + '\')" title="단원명 수정">✏️' +
-          ' + unit.id + '\')" title="단원 삭제">🗑️' +
-        '';
-      unitRow.onclick = () => {
-        state.activeUnitId = unit.id;
-        state.activePageId = unit.pages[0]?.id || null;
-        closeEditor();
-        saveState();
-        renderAll();
-      };
-      group.appendChild(unitRow);
 
-      const tree = document.createElement('div');
-      tree.className = 'subpage-tree';
-      unit.pages.forEach(page => {
-        const pItem = document.createElement('div');
-        pItem.className = 'subpage-tree-item' + (page.id === state.activePageId ? ' active' : '');
-        pItem.innerHTML = '📄 ' + escapeHTML(page.title) + '';
-        pItem.onclick = () => {
+      const actions = el('div', {
+        className: 'unit-actions',
+        onClick: (e) => e.stopPropagation()
+      }, [
+        el('button', { text: '✏️', title: '단원명 수정', onClick: () => renameUnit(unit.id) }),
+        el('button', { text: '🗑️', title: '단원 삭제', onClick: () => deleteUnit(unit.id) })
+      ]);
+
+      const unitRow = el('div', {
+        className: 'unit-item' + (isUnitActive ? ' active' : ''),
+        onClick: () => {
           state.activeUnitId = unit.id;
-          state.activePageId = page.id;
+          state.activePageId = unit.pages[0]?.id || null;
           closeEditor();
           saveState();
           renderAll();
-        };
+        }
+      }, [
+        el('span', {
+          style: 'flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;',
+          text: '📂 ' + unit.title
+        }),
+        actions
+      ]);
+      group.appendChild(unitRow);
+
+      const tree = el('div', { className: 'subpage-tree' });
+      unit.pages.forEach(page => {
+        const pItem = el('div', {
+          className: 'subpage-tree-item' + (page.id === state.activePageId ? ' active' : ''),
+          onClick: () => {
+            state.activeUnitId = unit.id;
+            state.activePageId = page.id;
+            closeEditor();
+            saveState();
+            renderAll();
+          }
+        }, [
+          el('span', { text: '📄 ' + page.title })
+        ]);
         tree.appendChild(pItem);
       });
 
@@ -1401,27 +1453,36 @@
     if (!unit) return;
 
     unit.pages.forEach(page => {
-      const tab = document.createElement('div');
-      tab.className = 'page-tab' + (page.id === state.activePageId ? ' active' : '');
-      const delBtnHTML = unit.pages.length > 1
-        ? ' + page.id + '\')" style="font-size:0.75rem; opacity:0.6; margin-left:4px;" title="페이지 삭제">✕'
-        : '';
-      tab.innerHTML = '' + escapeHTML(page.title) + '' + delBtnHTML;
-      tab.onclick = () => {
-        state.activePageId = page.id;
-        closeEditor();
-        saveState();
-        renderAll();
-      };
+      const children = [el('span', { text: page.title })];
+      if (unit.pages.length > 1) {
+        children.push(el('span', {
+          text: '✕',
+          title: '페이지 삭제',
+          style: 'font-size:0.75rem; opacity:0.6; margin-left:4px;',
+          onClick: (e) => {
+            e.stopPropagation();
+            deletePage(page.id);
+          }
+        }));
+      }
+      const tab = el('div', {
+        className: 'page-tab' + (page.id === state.activePageId ? ' active' : ''),
+        onClick: () => {
+          state.activePageId = page.id;
+          closeEditor();
+          saveState();
+          renderAll();
+        }
+      }, children);
       bar.appendChild(tab);
     });
 
-    const addPageBtn = document.createElement('button');
-    addPageBtn.className = 'btn btn-sm';
-    addPageBtn.style.marginBottom = '4px';
-    addPageBtn.textContent = '+ 페이지 추가';
-    addPageBtn.onclick = addSubPage;
-    bar.appendChild(addPageBtn);
+    bar.appendChild(el('button', {
+      className: 'btn btn-sm',
+      style: 'margin-bottom:4px;',
+      text: '+ 페이지 추가',
+      onClick: addSubPage
+    }));
   }
 
   function addSubPage() {
@@ -1476,43 +1537,61 @@
     container.innerHTML = '';
 
     if (page.notes.length === 0) {
-      container.innerHTML =
-        '' +
-          '아직 작성된 노트가 없습니다.우측 상단의 [+ 새 노트 작성] 버튼을 눌러 핵심 내용을 정리해 보세요.' +
-        '';
+      const emptyBox = el('div', {
+        style: 'text-align:center; padding:50px 20px; color:var(--text-muted); border:1px dashed var(--border-color); border-radius:10px;'
+      }, [
+        '아직 작성된 노트가 없습니다.',
+        el('br'),
+        '우측 상단의 ',
+        el('b', { text: '[+ 새 노트 작성]' }),
+        ' 버튼을 눌러 핵심 내용을 정리해 보세요.'
+      ]);
+      container.appendChild(emptyBox);
       return;
     }
 
     page.notes.forEach((note, idx) => {
       const labelObj = state.labels.find(l => l.id === note.labelId) || { emoji: '📝', name: '메모' };
-      const card = document.createElement('div');
-      card.className = 'note-card';
 
-      let mediaHTML = '';
+      const upBtn = el('button', { className: 'btn btn-sm', text: '▲', title: '위로', onClick: () => moveNote(idx, -1) });
+      if (idx === 0) upBtn.disabled = true;
+
+      const downBtn = el('button', { className: 'btn btn-sm', text: '▼', title: '아래로', onClick: () => moveNote(idx, 1) });
+      if (idx === page.notes.length - 1) downBtn.disabled = true;
+
+      const header = el('div', { className: 'note-card-header' }, [
+        el('span', { className: 'note-tag', text: labelObj.emoji + ' ' + labelObj.name }),
+        el('div', { className: 'note-card-actions' }, [
+          upBtn,
+          downBtn,
+          el('button', { className: 'btn btn-sm', text: '✏️ 수정', onClick: () => editNote(note.id) }),
+          el('button', { className: 'btn btn-sm btn-danger', text: '삭제', onClick: () => deleteNote(note.id) })
+        ])
+      ]);
+
+      const body = el('div', { className: 'note-body' });
+      body.innerHTML = formatNoteContent(note.html);
+
+      const cardChildren = [header, body];
+
       if (note.image || note.audio) {
-        mediaHTML += '';
+        const mediaDiv = el('div', { className: 'note-media' });
         if (note.image) {
-          mediaHTML += ' + note.image + '" alt="첨부 이미지" onclick="openLightbox(\'' + note.image + '\')">';
+          mediaDiv.appendChild(el('img', {
+            src: note.image,
+            alt: '첨부 이미지',
+            onClick: () => openLightbox(note.image)
+          }));
         }
         if (note.audio) {
-          mediaHTML += ' + note.audio + '">';
+          const audioEl = el('audio', { src: note.audio });
+          audioEl.controls = true;
+          mediaDiv.appendChild(audioEl);
         }
-        mediaHTML += '';
+        cardChildren.push(mediaDiv);
       }
 
-      card.innerHTML =
-        '' +
-          '' + escapeHTML(labelObj.emoji) + ' ' + escapeHTML(labelObj.name) + '' +
-          '' +
-            ' + (idx === 0 ? 'disabled' : '') + ' onclick="moveNote(' + idx + ', -1)" title="위로">▲' +
-            ' + (idx === page.notes.length - 1 ? 'disabled' : '') + ' onclick="moveNote(' + idx + ', 1)" title="아래로">▼' +
-            ' + note.id + '\')">✏️ 수정' +
-            ' + note.id + '\')">삭제' +
-          '' +
-        '' +
-        '' + formatNoteContent(note.html) + '' +
-        mediaHTML;
-      container.appendChild(card);
+      container.appendChild(el('div', { className: 'note-card' }, cardChildren));
     });
 
     updateClozeVisibility();
@@ -1530,18 +1609,30 @@
         textNodes.push(n);
       }
     }
-    const urlRegex = /(https?:\/\/[^\s<]+)/g;
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
     textNodes.forEach(node => {
       if (urlRegex.test(node.nodeValue)) {
-        const span = document.createElement('span');
-        span.innerHTML = escapeHTML(node.nodeValue).replace(urlRegex, '1"target="blank"rel="noopenernoreferrer">1" target="_{b}lank" rel="noopener noreferrer">1"target="b​lank"rel="noopenernoreferrer">1');
-        node.parentNode.replaceChild(span, node);
+        const frag = document.createDocumentFragment();
+        const parts = node.nodeValue.split(urlRegex);
+        parts.forEach(part => {
+          if (/^https?:\/\//.test(part)) {
+            frag.appendChild(el('a', {
+              href: part,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              text: part
+            }));
+          } else if (part) {
+            frag.appendChild(document.createTextNode(part));
+          }
+        });
+        node.parentNode.replaceChild(frag, node);
       }
     });
 
-    temp.querySelectorAll('.cloze-blank').forEach(el => {
-      el.setAttribute('onclick', 'this.classList.toggle("revealed")');
-      el.setAttribute('title', '클릭하여 정답 확인/가리기');
+    temp.querySelectorAll('.cloze-blank').forEach(elNode => {
+      elNode.setAttribute('onclick', 'this.classList.toggle("revealed")');
+      elNode.setAttribute('title', '클릭하여 정답 확인/가리기');
     });
 
     return temp.innerHTML;
@@ -1556,8 +1647,8 @@
   function updateClozeVisibility() {
     const btn = document.getElementById('toggleClozeBtn');
     btn.textContent = state.revealAllCloze ? '🙈 암기 가리기' : '👁️ 정답 모두 보기';
-    document.querySelectorAll('.cloze-blank').forEach(el => {
-      el.classList.toggle('revealed', state.revealAllCloze);
+    document.querySelectorAll('.cloze-blank').forEach(elNode => {
+      elNode.classList.toggle('revealed', state.revealAllCloze);
     });
   }
 
@@ -1573,30 +1664,48 @@
     treeContainer.innerHTML = '';
 
     sub.units.forEach(unit => {
-      const unitDiv = document.createElement('div');
-      unitDiv.style.marginBottom = '10px';
+      const unitCb = el('input', {
+        type: 'checkbox',
+        className: 'print-unit-cb',
+        'data-unit-id': unit.id,
+        onChange: (e) => toggleUnitPrintPages(unit.id, e.target.checked)
+      });
 
-      const unitHeader = document.createElement('label');
-      unitHeader.style.cssText = 'display:flex; align-items:center; gap:6px; font-weight:700; font-size:0.88rem; cursor:pointer; padding:3px 0;';
-      unitHeader.innerHTML =
-        ' + unit.id + '" onchange="toggleUnitPrintPages(\'' + unit.id + '\', this.checked)">' +
-        '📂 ' + escapeHTML(unit.title) + '';
-      unitDiv.appendChild(unitHeader);
+      const unitHeader = el('label', {
+        style: 'display:flex; align-items:center; gap:6px; font-weight:700; font-size:0.88rem; cursor:pointer; padding:3px 0;'
+      }, [
+        unitCb,
+        el('span', { text: '📂 ' + unit.title })
+      ]);
 
-      const pageList = document.createElement('div');
-      pageList.style.cssText = 'padding-left:20px; display:flex; flex-direction:column; gap:4px; margin-top:4px;';
+      const pageList = el('div', {
+        style: 'padding-left:20px; display:flex; flex-direction:column; gap:4px; margin-top:4px;'
+      });
 
       unit.pages.forEach(page => {
         const isCurrent = page.id === state.activePageId;
-        const pLabel = document.createElement('label');
-        pLabel.style.cssText = 'display:flex; align-items:center; gap:6px; font-size:0.84rem; color:var(--text-secondary); cursor:pointer;';
-        pLabel.innerHTML =
-          ' + unit.id + '" data-page-id="' + page.id + '" ' + (isCurrent ? 'checked' : '') + ' onchange="syncUnitCheckbox(\'' + unit.id + '\')">' +
-          '📄 ' + escapeHTML(page.title) + ' (' + page.notes.length + '개 노트)';
+        const pageCb = el('input', {
+          type: 'checkbox',
+          className: 'print-page-cb',
+          'data-unit-id': unit.id,
+          'data-page-id': page.id,
+          onChange: () => syncUnitCheckbox(unit.id)
+        });
+        if (isCurrent) pageCb.checked = true;
+
+        const pLabel = el('label', {
+          style: 'display:flex; align-items:center; gap:6px; font-size:0.84rem; color:var(--text-secondary); cursor:pointer;'
+        }, [
+          pageCb,
+          el('span', {}, [
+            '📄 ' + page.title + ' ',
+            el('small', { style: 'color:var(--text-muted);', text: '(' + page.notes.length + '개 노트)' })
+          ])
+        ]);
         pageList.appendChild(pLabel);
       });
 
-      unitDiv.appendChild(pageList);
+      const unitDiv = el('div', { style: 'margin-bottom:10px;' }, [unitHeader, pageList]);
       treeContainer.appendChild(unitDiv);
       syncUnitCheckbox(unit.id);
     });
@@ -1637,58 +1746,71 @@
     const sub = getActiveSubject();
     const printArea = document.getElementById('printArea');
     printArea.className = mode === 'blank' ? 'mode-blank' : 'mode-answer';
+    printArea.innerHTML = '';
 
     const todayStr = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
     const modeLabel = mode === 'blank' ? '암기 테스트지' : '핵심 정리본';
 
-    let html =
-      '' +
-        '' +
-          ' + (sub.color || '#3b82f6') + '; margin-bottom:2px;">[' + escapeHTML(sub.name) + '] ' + modeLabel + '' +
-          '' + escapeHTML(state.appTitle) + '' +
-        '' +
-        '' +
-          '출력일: ' + todayStr + '' +
-          '선택 페이지: ' + checkedPageIds.size + '개' +
-        '' +
-      '';
+    const docHeader = el('div', { className: 'print-doc-header' }, [
+      el('div', {}, [
+        el('div', {
+          style: 'font-size:10pt; font-weight:700; color:' + (sub.color || '#3b82f6') + '; margin-bottom:2px;',
+          text: '[' + sub.name + '] ' + modeLabel
+        }),
+        el('div', { className: 'print-doc-title', text: state.appTitle })
+      ]),
+      el('div', { className: 'print-doc-meta' }, [
+        '출력일: ' + todayStr,
+        el('br'),
+        '선택 페이지: ' + checkedPageIds.size + '개'
+      ])
+    ]);
+    printArea.appendChild(docHeader);
 
     sub.units.forEach(unit => {
       const selectedPages = unit.pages.filter(p => checkedPageIds.has(p.id));
       if (selectedPages.length === 0) return;
 
-      html += '';
-      html += '' + escapeHTML(unit.title) + '';
+      const unitBlock = el('div', { className: 'print-unit-block' }, [
+        el('div', { className: 'print-unit-heading', text: unit.title })
+      ]);
 
       selectedPages.forEach(page => {
-        html += '';
-        html += '' + escapeHTML(page.title) + '';
+        const pageSection = el('div', { className: 'print-page-section' }, [
+          el('div', { className: 'print-page-heading', text: page.title })
+        ]);
 
         if (page.notes.length === 0) {
-          html += '작성된 노트 내용이 없습니다.';
+          pageSection.appendChild(el('div', {
+            style: 'font-size:9.5pt; color:#94a3b8; padding:8px 0;',
+            text: '작성된 노트 내용이 없습니다.'
+          }));
         } else {
           page.notes.forEach(note => {
             const labelObj = state.labels.find(l => l.id === note.labelId) || { emoji: '📝', name: '메모' };
-            html += '';
-            html += '' + escapeHTML(labelObj.emoji) + ' ' + escapeHTML(labelObj.name) + '';
-            html += '' + formatNoteContent(note.html) + '';
+            const bodyDiv = el('div', { className: 'print-note-body' });
+            bodyDiv.innerHTML = formatNoteContent(note.html);
+
+            const cardItems = [
+              el('div', { className: 'print-note-tag', text: labelObj.emoji + ' ' + labelObj.name }),
+              bodyDiv
+            ];
             if (note.image) {
-              html += ' + note.image + '" alt="첨부 이미지">';
+              cardItems.push(el('img', { className: 'print-media-img', src: note.image, alt: '첨부 이미지' }));
             }
             if (note.audio) {
-              html += '🎧 오디오 파일이 첨부된 노트입니다. (앱에서 재생 가능)';
+              cardItems.push(el('div', { className: 'print-audio-note', text: '🎧 오디오 파일이 첨부된 노트입니다. (앱에서 재생 가능)' }));
             }
-            html += '';
+            pageSection.appendChild(el('div', { className: 'print-note-card' }, cardItems));
           });
         }
 
-        html += '';
+        unitBlock.appendChild(pageSection);
       });
 
-      html += '';
+      printArea.appendChild(unitBlock);
     });
 
-    printArea.innerHTML = html;
     closeModal('printModal');
 
     setTimeout(() => {
@@ -1699,14 +1821,20 @@
   /* =========================================================
      에디터 및 노트 관리 함수
      ========================================================= */
+  function populateLabelSelect() {
+    const select = document.getElementById('noteLabelSelect');
+    select.innerHTML = '';
+    state.labels.forEach(l => {
+      select.appendChild(el('option', { value: l.id, text: l.emoji + ' ' + l.name }));
+    });
+  }
+
   function openEditor(noteToEdit = null) {
     const box = document.getElementById('editorBox');
     const select = document.getElementById('noteLabelSelect');
     const editor = document.getElementById('richEditor');
 
-    select.innerHTML = state.labels.map(l =>
-      ' + l.id + '">' + escapeHTML(l.emoji) + ' ' + escapeHTML(l.name) + ''
-    ).join('');
+    populateLabelSelect();
 
     if (noteToEdit) {
       editingNoteId = noteToEdit.id;
@@ -1770,7 +1898,13 @@
       document.execCommand('createLink', false, url.trim());
     } else {
       const text = prompt('표시할 링크 이름:', url.trim()) || url.trim();
-      document.execCommand('insertHTML', false, ' + escapeHTML(url.trim()) + '" target="_blank" rel="noopener noreferrer">' + escapeHTML(text) + '');
+      const anchor = el('a', {
+        href: url.trim(),
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        text: text
+      });
+      document.execCommand('insertHTML', false, anchor.outerHTML);
     }
   }
 
@@ -1807,10 +1941,10 @@
       unwrapped = true;
     } else {
       const allClozes = Array.from(editor.querySelectorAll('.cloze-blank'));
-      allClozes.forEach(el => {
-        if (sel.containsNode(el, true)) {
-          const textNode = document.createTextNode(el.textContent);
-          el.parentNode.replaceChild(textNode, el);
+      allClozes.forEach(elNode => {
+        if (sel.containsNode(elNode, true)) {
+          const textNode = document.createTextNode(elNode.textContent);
+          elNode.parentNode.replaceChild(textNode, elNode);
           unwrapped = true;
         }
       });
@@ -1836,12 +1970,19 @@
   }
 
   function updateAttachmentStatus() {
+    const statusEl = document.getElementById('attachmentStatus');
+    statusEl.innerHTML = '';
     const parts = [];
     if (tempImageData) parts.push('🖼️ 이미지 첨부됨');
     if (tempAudioData) parts.push('🎧 오디오 첨부됨');
-    document.getElementById('attachmentStatus').innerHTML = parts.length
-      ? parts.join(' / ') + ' 첨부 제거'
-      : '';
+    if (parts.length > 0) {
+      statusEl.appendChild(document.createTextNode(parts.join(' / ') + ' '));
+      statusEl.appendChild(el('button', {
+        className: 'btn btn-sm',
+        text: '첨부 제거',
+        onClick: clearAttachments
+      }));
+    }
   }
 
   function clearAttachments() {
@@ -1917,12 +2058,24 @@
     const list = document.getElementById('labelManageList');
     list.innerHTML = '';
     state.labels.forEach(lbl => {
-      const row = document.createElement('div');
-      row.className = 'manage-row';
-      row.innerHTML =
-        ' + escapeHTML(lbl.emoji) + '" style="max-width:46px; text-align:center;" onchange="updateLabel(\'' + lbl.id + '\', \'emoji\', this.value)">' +
-        ' + escapeHTML(lbl.name) + '" onchange="updateLabel(\'' + lbl.id + '\', \'name\', this.value)">' +
-        ' + lbl.id + '\')">삭제';
+      const row = el('div', { className: 'manage-row' }, [
+        el('input', {
+          type: 'text',
+          value: lbl.emoji,
+          style: 'max-width:46px; text-align:center;',
+          onChange: (e) => updateLabel(lbl.id, 'emoji', e.target.value)
+        }),
+        el('input', {
+          type: 'text',
+          value: lbl.name,
+          onChange: (e) => updateLabel(lbl.id, 'name', e.target.value)
+        }),
+        el('button', {
+          className: 'btn btn-sm btn-danger',
+          text: '삭제',
+          onClick: () => deleteLabel(lbl.id)
+        })
+      ]);
       list.appendChild(row);
     });
   }
@@ -1934,9 +2087,7 @@
       saveState();
       renderNotes();
       if (document.getElementById('editorBox').style.display === 'block') {
-        document.getElementById('noteLabelSelect').innerHTML = state.labels.map(l =>
-          ' + l.id + '">' + escapeHTML(l.emoji) + ' ' + escapeHTML(l.name) + ''
-        ).join('');
+        populateLabelSelect();
       }
     }
   }
@@ -2010,12 +2161,6 @@
   function openLightbox(src) {
     document.getElementById('lightboxImg').src = src;
     document.getElementById('lightbox').classList.add('open');
-  }
-
-  function escapeHTML(str) {
-    const div = document.createElement('div');
-    div.textContent = String(str);
-    return div.innerHTML;
   }
 </script>
 </body>
