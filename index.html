@@ -1,4 +1,4 @@
-html>
+<!DOCTYPE html>
 <html lang="ko" data-theme="light">
 <head>
 <meta charset="UTF-8">
@@ -591,10 +591,10 @@ html>
   </div>
 </header>
 
-
+<!-- 과목 탭 바 -->
 <div class="subject-bar" id="subjectBar"></div>
 
-
+<!-- 메인 작업 영역 -->
 <div class="workspace">
   <aside>
     <div class="sidebar-header">
@@ -608,10 +608,10 @@ html>
   </aside>
 
   <main>
-    
+    <!-- 세부 페이지 탭 -->
     <div class="page-tab-bar" id="pageTabBar"></div>
 
-    
+    <!-- 본문 스크롤 영역 -->
     <div class="content-scroll">
       <div class="page-header-bar">
         <div class="page-title-area">
@@ -621,7 +621,7 @@ html>
         <button class="btn btn-primary" id="openEditorBtn" onclick="openEditor()">+ 새 노트 작성</button>
       </div>
 
-      
+      <!-- 작성/수정 에디터 -->
       <div class="editor-box" id="editorBox" style="display:none;">
         <div class="editor-top-row">
           <div style="display:flex; align-items:center; gap:8px;">
@@ -702,13 +702,13 @@ html>
         </div>
       </div>
 
-      
+      <!-- 노트 목록 -->
       <div id="notesContainer"></div>
     </div>
   </main>
 </div>
 
-
+<!-- 과목 관리 모달 -->
 <div class="modal-backdrop" id="subjectModal">
   <div class="modal">
     <div class="modal-header">
@@ -724,7 +724,7 @@ html>
   </div>
 </div>
 
-
+<!-- 소제목(라벨) 관리 모달 -->
 <div class="modal-backdrop" id="labelModal">
   <div class="modal">
     <div class="modal-header">
@@ -740,7 +740,7 @@ html>
   </div>
 </div>
 
-
+<!-- JSON 백업 및 동기화 모달 -->
 <div class="modal-backdrop" id="backupModal">
   <div class="modal">
     <div class="modal-header">
@@ -760,7 +760,7 @@ html>
   </div>
 </div>
 
-
+<!-- 이미지 확대 뷰어 -->
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
   <img id="lightboxImg" src="" alt="확대 이미지">
 </div>
@@ -896,17 +896,17 @@ html>
     document.title = state.appTitle;
     const container = document.getElementById('titleContainer');
     container.innerHTML = `
-      
-        ${escapeHTML(state.appTitle)}
-        ✏️
-      
+      <div class="app-title-wrap" onclick="startEditAppTitle()" title="클릭하여 노트 제목 수정">
+        <span class="app-title">${escapeHTML(state.appTitle)}</span>
+        <span style="font-size:0.85rem; opacity:0.65;">✏️</span>
+      </div>
     `;
   }
 
   function startEditAppTitle() {
     const container = document.getElementById('titleContainer');
     container.innerHTML = `
-      ${escapeHTML(state.appTitle)}"
+      <input type="text" id="appTitleInput" class="app-title-input" value="${escapeHTML(state.appTitle)}"
         onblur="finishEditAppTitle()" onkeydown="if(event.key==='Enter') finishEditAppTitle()">
     `;
     const input = document.getElementById('appTitleInput');
@@ -961,7 +961,7 @@ html>
     state.subjects.forEach(sub => {
       const btn = document.createElement('button');
       btn.className = 'subject-tab' + (sub.id === state.activeSubjectId ? ' active' : '');
-      btn.innerHTML = `${sub.color || '#3b82f6'};">${escapeHTML(sub.name)}`;
+      btn.innerHTML = `<span class="subject-dot" style="background:${sub.color || '#3b82f6'};"></span>${escapeHTML(sub.name)}`;
       btn.onclick = () => {
         state.activeSubjectId = sub.id;
         const firstUnit = sub.units[0];
@@ -1000,13 +1000,13 @@ html>
       const row = document.createElement('div');
       row.className = 'manage-row';
       row.innerHTML = `
-        
-          ${idx === 0 ? 'disabled' : ''} onclick="moveSubject(${idx}, -1)" title="앞으로 이동">▲
-          ${idx === state.subjects.length - 1 ? 'disabled' : ''} onclick="moveSubject(${idx}, 1)" title="뒤로 이동">▼
-        
-        ${sub.color || '#3b82f6'}" title="과목 원 색상 변경" onchange="updateSubjectColor('${sub.id}', this.value)">
-        ${escapeHTML(sub.name)}" onchange="renameSubject('${sub.id}', this.value)">
-        ${sub.id}')">삭제
+        <div style="display:flex; flex-direction:column; gap:2px;">
+          <button class="btn btn-sm" style="padding:1px 5px; font-size:0.7rem;" ${idx === 0 ? 'disabled' : ''} onclick="moveSubject(${idx}, -1)" title="앞으로 이동">▲</button>
+          <button class="btn btn-sm" style="padding:1px 5px; font-size:0.7rem;" ${idx === state.subjects.length - 1 ? 'disabled' : ''} onclick="moveSubject(${idx}, 1)" title="뒤로 이동">▼</button>
+        </div>
+        <input type="color" value="${sub.color || '#3b82f6'}" title="과목 원 색상 변경" onchange="updateSubjectColor('${sub.id}', this.value)">
+        <input type="text" value="${escapeHTML(sub.name)}" onchange="renameSubject('${sub.id}', this.value)">
+        <button class="btn btn-sm btn-danger" onclick="deleteSubject('${sub.id}')">삭제</button>
       `;
       list.appendChild(row);
     });
@@ -1096,11 +1096,11 @@ html>
       const unitRow = document.createElement('div');
       unitRow.className = 'unit-item' + (isUnitActive ? ' active' : '');
       unitRow.innerHTML = `
-        📂 ${escapeHTML(unit.title)}
-        
-          ${unit.id}')" title="단원명 수정">✏️
-          ${unit.id}')" title="단원 삭제">🗑️
-        
+        <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">📂 ${escapeHTML(unit.title)}</span>
+        <div class="unit-actions" onclick="event.stopPropagation()">
+          <button onclick="renameUnit('${unit.id}')" title="단원명 수정">✏️</button>
+          <button onclick="deleteUnit('${unit.id}')" title="단원 삭제">🗑️</button>
+        </div>
       `;
       unitRow.onclick = () => {
         state.activeUnitId = unit.id;
@@ -1116,7 +1116,7 @@ html>
       unit.pages.forEach(page => {
         const pItem = document.createElement('div');
         pItem.className = 'subpage-tree-item' + (page.id === state.activePageId ? ' active' : '');
-        pItem.innerHTML = `📄 ${escapeHTML(page.title)}`;
+        pItem.innerHTML = `<span>📄 ${escapeHTML(page.title)}</span>`;
         pItem.onclick = () => {
           state.activeUnitId = unit.id;
           state.activePageId = page.id;
@@ -1189,8 +1189,8 @@ html>
       const tab = document.createElement('div');
       tab.className = 'page-tab' + (page.id === state.activePageId ? ' active' : '');
       tab.innerHTML = `
-        ${escapeHTML(page.title)}
-        ${unit.pages.length > 1 ? `${page.id}')" style="font-size:0.75rem; opacity:0.6; margin-left:4px;" title="페이지 삭제">✕` : ''}
+        <span>${escapeHTML(page.title)}</span>
+        ${unit.pages.length > 1 ? `<span onclick="event.stopPropagation(); deletePage('${page.id}')" style="font-size:0.75rem; opacity:0.6; margin-left:4px;" title="페이지 삭제">✕</span>` : ''}
       `;
       tab.onclick = () => {
         state.activePageId = page.id;
@@ -1262,9 +1262,9 @@ html>
 
     if (page.notes.length === 0) {
       container.innerHTML = `
-        
-          아직 작성된 노트가 없습니다.우측 상단의 [+ 새 노트 작성] 버튼을 눌러 핵심 내용을 정리해 보세요.
-        
+        <div style="text-align:center; padding:50px 20px; color:var(--text-muted); border:1px dashed var(--border-color); border-radius:10px;">
+          아직 작성된 노트가 없습니다.<br>우측 상단의 <b>[+ 새 노트 작성]</b> 버튼을 눌러 핵심 내용을 정리해 보세요.
+        </div>
       `;
       return;
     }
@@ -1276,27 +1276,27 @@ html>
 
       let mediaHTML = '';
       if (note.image || note.audio) {
-        mediaHTML += '';
+        mediaHTML += '<div class="note-media">';
         if (note.image) {
-          mediaHTML += `${note.image}" alt="첨부 이미지" onclick="openLightbox('${note.image}')">`;
+          mediaHTML += `<img src="${note.image}" alt="첨부 이미지" onclick="openLightbox('${note.image}')">`;
         }
         if (note.audio) {
-          mediaHTML += `${note.audio}">`;
+          mediaHTML += `<audio controls src="${note.audio}"></audio>`;
         }
-        mediaHTML += '';
+        mediaHTML += '</div>';
       }
 
       card.innerHTML = `
-        
-          ${escapeHTML(labelObj.emoji)} ${escapeHTML(labelObj.name)}
-          
-            ${idx === 0 ? 'disabled' : ''} onclick="moveNote(${idx}, -1)" title="위로">▲
-            ${idx === page.notes.length - 1 ? 'disabled' : ''} onclick="moveNote(${idx}, 1)" title="아래로">▼
-            ${note.id}')">✏️ 수정
-            ${note.id}')">삭제
-          
-        
-        ${formatNoteContent(note.html)}
+        <div class="note-card-header">
+          <span class="note-tag">${escapeHTML(labelObj.emoji)} ${escapeHTML(labelObj.name)}</span>
+          <div class="note-card-actions">
+            <button class="btn btn-sm" ${idx === 0 ? 'disabled' : ''} onclick="moveNote(${idx}, -1)" title="위로">▲</button>
+            <button class="btn btn-sm" ${idx === page.notes.length - 1 ? 'disabled' : ''} onclick="moveNote(${idx}, 1)" title="아래로">▼</button>
+            <button class="btn btn-sm" onclick="editNote('${note.id}')">✏️ 수정</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteNote('${note.id}')">삭제</button>
+          </div>
+        </div>
+        <div class="note-body">${formatNoteContent(note.html)}</div>
         ${mediaHTML}
       `;
       container.appendChild(card);
@@ -1354,7 +1354,7 @@ html>
     const editor = document.getElementById('richEditor');
 
     select.innerHTML = state.labels.map(l =>
-      `${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}`
+      `<option value="${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}</option>`
     ).join('');
 
     if (noteToEdit) {
@@ -1419,7 +1419,7 @@ html>
       document.execCommand('createLink', false, url.trim());
     } else {
       const text = prompt('표시할 링크 이름:', url.trim()) || url.trim();
-      document.execCommand('insertHTML', false, `${escapeHTML(url.trim())}" target="_blank" rel="noopener noreferrer">${escapeHTML(text)}`);
+      document.execCommand('insertHTML', false, `<a href="${escapeHTML(url.trim())}" target="_blank" rel="noopener noreferrer">${escapeHTML(text)}</a>`);
     }
   }
 
@@ -1492,7 +1492,7 @@ html>
     if (tempImageData) parts.push('🖼️ 이미지 첨부됨');
     if (tempAudioData) parts.push('🎧 오디오 첨부됨');
     document.getElementById('attachmentStatus').innerHTML = parts.length
-      ? `${parts.join(' / ')} 첨부 제거`
+      ? `${parts.join(' / ')} <button class="btn btn-sm" onclick="clearAttachments()">첨부 제거</button>`
       : '';
   }
 
@@ -1572,9 +1572,9 @@ html>
       const row = document.createElement('div');
       row.className = 'manage-row';
       row.innerHTML = `
-        ${escapeHTML(lbl.emoji)}" style="max-width:46px; text-align:center;" onchange="updateLabel('${lbl.id}', 'emoji', this.value)">
-        ${escapeHTML(lbl.name)}" onchange="updateLabel('${lbl.id}', 'name', this.value)">
-        ${lbl.id}')">삭제
+        <input type="text" value="${escapeHTML(lbl.emoji)}" style="max-width:46px; text-align:center;" onchange="updateLabel('${lbl.id}', 'emoji', this.value)">
+        <input type="text" value="${escapeHTML(lbl.name)}" onchange="updateLabel('${lbl.id}', 'name', this.value)">
+        <button class="btn btn-sm btn-danger" onclick="deleteLabel('${lbl.id}')">삭제</button>
       `;
       list.appendChild(row);
     });
@@ -1588,7 +1588,7 @@ html>
       renderNotes();
       if (document.getElementById('editorBox').style.display === 'block') {
         document.getElementById('noteLabelSelect').innerHTML = state.labels.map(l =>
-          `${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}`
+          `<option value="${l.id}">${escapeHTML(l.emoji)} ${escapeHTML(l.name)}</option>`
         ).join('');
       }
     }
@@ -1667,11 +1667,11 @@ html>
 
   function escapeHTML(str) {
     return String(str)
-      .replace(/&/g, '&')
-      .replace(/, '<')
-      .replace(/>/g, '>')
-      .replace(/"/g, '"')
-      .replace(/'/g, ''');
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 </script>
 </body>
