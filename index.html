@@ -361,6 +361,30 @@
   .page-title-area h2 { font-size: 1.25rem; }
 
   /* 노트 카드 */
+
+/* 학습 노트 표 스타일 */
+  .note-body table, .rich-editor table, .print-note-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.92rem;
+    table-layout: fixed;
+  }
+  .note-body th, .note-body td,
+  .rich-editor th, .rich-editor td,
+  .print-note-body th, .print-note-body td {
+    border: 1px solid var(--border-color);
+    padding: 8px 10px;
+    text-align: left;
+    min-width: 50px;
+    word-wrap: break-word;
+    vertical-align: top;
+  }
+  .note-body th, .rich-editor th, .print-note-body th {
+    background-color: var(--bg-sidebar);
+    font-weight: 700;
+  }
+
   .note-card {
     background: var(--bg-surface);
     border: 1px solid var(--border-color);
@@ -850,6 +874,12 @@
           <button type="button" onmousedown="event.preventDefault(); insertLink()" title="웹 하이퍼링크 삽입">🔗 링크</button>
           <button type="button" onmousedown="event.preventDefault(); wrapSelectionAsCloze()" style="background:var(--accent-soft); color:var(--accent); font-weight:700;" title="드래그한 글자를 암기 빈칸으로 만듭니다">⬛ 암기 빈칸화</button>
           <button type="button" onmousedown="event.preventDefault(); unwrapSelectionCloze()" title="선택하거나 커서가 위치한 빈칸을 일반 글자로 되돌립니다">⬜ 빈칸 해제</button>
+          <div class="toolbar-divider"></div>
+          <button type="button" onmousedown="event.preventDefault(); insertTable()" title="표 삽입">📊 표</button>
+          <button type="button" onmousedown="event.preventDefault(); addTableRow()" title="행 추가">+행</button>
+          <button type="button" onmousedown="event.preventDefault(); deleteTableRow()" title="행 삭제">-행</button>
+          <button type="button" onmousedown="event.preventDefault(); addTableCol()" title="열 추가">+열</button>
+          <button type="button" onmousedown="event.preventDefault(); deleteTableCol()" title="열 삭제">-열</button>
         </div>
 
         <div id="richEditor" class="rich-editor" contenteditable="true" placeholder="여기에 학습 내용을 정리하세요..."></div>
@@ -1901,6 +1931,90 @@ const docHeader = el('div', { className: 'print-doc-header' }, [
       });
       document.execCommand('insertHTML', false, anchor.outerHTML);
     }
+  }
+
+function getActiveTableCell() {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return null;
+    let node = sel.anchorNode;
+    if (node.nodeType === Node.TEXT_NODE) node = node.parentElement;
+    return node && node.closest ? node.closest('td, th') : null;
+  }
+
+  function insertTable() {
+    const rows = parseInt(prompt('행(가로줄) 개수를 입력하세요 (제목줄 포함):', '3'), 10);
+    const cols = parseInt(prompt('열(세로칸) 개수를 입력하세요:', '3'), 10);
+    if (!rows || !cols || rows < 1 || cols < 1) return;
+
+    const table = el('table');
+    const tbody = el('tbody');
+    for (let r = 0; r < rows; r++) {
+      const tr = el('tr');
+      for (let c = 0; c < cols; c++) {
+        tr.appendChild(el(r === 0 ? 'th' : 'td', { text: r === 0 ? '제목 ' + (c + 1) : '' }));
+      }
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);
+
+    const editor = document.getElementById('richEditor');
+    editor.focus();
+    const wrapper = document.createDocumentFragment();
+    wrapper.appendChild(table);
+    wrapper.appendChild(el('p', {}, [el('br')]));
+
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
+      const range = sel.getRangeAt(0);
+      range.deleteContents();
+      range.insertNode(wrapper);
+    } else {
+      editor.appendChild(wrapper);
+    }
+  }
+
+  function addTableRow() {
+    const cell = getActiveTableCell();
+    if (!cell) { alert('행을 추가할 표의 칸을 먼저 클릭해 주세요.'); return; }
+    const tr = cell.closest('tr');
+    const newTr = el('tr');
+    for (let i = 0; i < tr.children.length; i++) newTr.appendChild(el('td'));
+    tr.parentNode.insertBefore(newTr, tr.nextSibling);
+  }
+
+  function deleteTableRow() {
+    const cell = getActiveTableCell();
+    if (!cell) { alert('삭제할 표의 칸을 먼저 클릭해 주세요.'); return; }
+    const tr = cell.closest('tr');
+    const table = tr.closest('table');
+    if (table.querySelectorAll('tr').length <= 1) table.remove();
+    else tr.remove();
+  }
+
+  function addTableCol() {
+    const cell = getActiveTableCell();
+    if (!cell) { alert('열을 추가할 표의 칸을 먼저 클릭해 주세요.'); return; }
+    const tr = cell.closest('tr');
+    const colIndex = Array.from(tr.children).indexOf(cell);
+    tr.closest('table').querySelectorAll('tr').forEach(row => {
+      const refCell = row.children[colIndex];
+      const isHeader = refCell && refCell.tagName === 'TH';
+      const newCell = el(isHeader ? 'th' : 'td', { text: isHeader ? '새 제목' : '' });
+      if (refCell && refCell.nextSibling) row.insertBefore(newCell, refCell.nextSibling);
+      else row.appendChild(newCell);
+    });
+  }
+
+  function deleteTableCol() {
+    const cell = getActiveTableCell();
+    if (!cell) { alert('삭제할 표의 칸을 먼저 클릭해 주세요.'); return; }
+    const tr = cell.closest('tr');
+    const table = tr.closest('table');
+    if (tr.children.length <= 1) { table.remove(); return; }
+    const colIndex = Array.from(tr.children).indexOf(cell);
+    table.querySelectorAll('tr').forEach(row => {
+      if (row.children[colIndex]) row.children[colIndex].remove();
+    });
   }
 
   function wrapSelectionAsCloze() {
