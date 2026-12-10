@@ -42,7 +42,7 @@
     --cloze-text: #3b3024;
   }
 
-  /* 세이지(Sage) 테마 추가 */
+  /* 세이지(Sage) 테마 */
   [data-theme="sage"] {
     --bg-main: #eef3ef;
     --bg-surface: #f8fbf8;
@@ -51,7 +51,7 @@
     --bg-input: #ffffff;
     --text-primary: #1c2e22;
     --text-secondary: #526b5a;
-    --text-muted: #6b8273;
+    --text-muted: #728a7a;
     --border-color: #cddbd0;
     --accent: #15803d;
     --accent-soft: #dcfce7;
@@ -83,6 +83,7 @@
     background-color: var(--bg-main);
     color: var(--text-primary);
     height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -93,26 +94,28 @@
   header {
     background-color: var(--bg-surface);
     border-bottom: 1px solid var(--border-color);
-    padding: 10px 18px;
+    padding: 8px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     flex-shrink: 0;
     flex-wrap: wrap;
+    z-index: 20;
   }
 
   .header-left {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
+    min-width: 0;
   }
 
   .app-title-wrap {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     cursor: pointer;
     padding: 4px 8px;
     border-radius: 6px;
@@ -120,12 +123,13 @@
   }
   .app-title-wrap:hover { background: var(--bg-hover); }
   .app-title {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
     font-weight: 700;
     letter-spacing: -0.02em;
+    white-space: nowrap;
   }
   .app-title-input {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     font-weight: 700;
     padding: 3px 8px;
     border: 1.5px solid var(--accent);
@@ -133,6 +137,7 @@
     background: var(--bg-input);
     color: var(--text-primary);
     outline: none;
+    max-width: 180px;
   }
 
   /* Firebase 동기화 상태 배지 */
@@ -142,13 +147,14 @@
     gap: 6px;
     padding: 4px 10px;
     border-radius: 999px;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 600;
     border: 1px solid var(--border-color);
     background: var(--bg-sidebar);
     color: var(--text-secondary);
     cursor: pointer;
     transition: all 0.15s;
+    white-space: nowrap;
   }
   .sync-badge:hover {
     background: var(--bg-hover);
@@ -175,11 +181,11 @@
   .header-controls {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
   }
 
-  /* 실행취소 / 다시실행 버튼 그룹 (참조 UI 스타일) */
+  /* 실행취소 / 다시실행 버튼 그룹 */
   .history-group {
     display: inline-flex;
     border: 1px solid var(--border-color);
@@ -191,8 +197,8 @@
     border: none;
     background: var(--bg-surface);
     color: var(--text-primary);
-    padding: 6px 11px;
-    font-size: 0.88rem;
+    padding: 5px 10px;
+    font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.15s, opacity 0.15s;
@@ -208,7 +214,7 @@
     cursor: not-allowed;
   }
 
-  /* 테마(스킨) 원형 컬러 팔레트 토글 UI (참조 UI 동일 스타일) */
+  /* 테마(스킨) 원형 컬러 팔레트 토글 UI */
   .theme-pill-group {
     display: inline-flex;
     align-items: center;
@@ -219,8 +225,8 @@
     background: var(--bg-sidebar);
   }
   .theme-swatch {
-    width: 20px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
     border-radius: 50%;
     cursor: pointer;
     transition: transform 0.15s, box-shadow 0.15s;
@@ -236,18 +242,19 @@
   }
 
   .btn {
-    padding: 6px 12px;
+    padding: 6px 11px;
     border-radius: 6px;
     border: 1px solid var(--border-color);
     background: var(--bg-surface);
     color: var(--text-primary);
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 500;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 5px;
     transition: all 0.15s;
+    white-space: nowrap;
   }
   .btn:hover { background: var(--bg-hover); }
   .btn-primary {
@@ -280,25 +287,25 @@
   .subject-bar {
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border-color);
-    padding: 8px 18px;
+    padding: 7px 16px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
     overflow-x: auto;
     flex-shrink: 0;
   }
   .subject-tab {
-    padding: 6px 14px;
+    padding: 5px 13px;
     border-radius: 20px;
     border: 1px solid var(--border-color);
     background: var(--bg-surface);
     color: var(--text-secondary);
-    font-size: 0.88rem;
+    font-size: 0.85rem;
     font-weight: 500;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     white-space: nowrap;
     transition: all 0.15s;
   }
@@ -310,8 +317,8 @@
     font-weight: 700;
   }
   .subject-dot {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     display: inline-block;
     flex-shrink: 0;
@@ -322,25 +329,69 @@
     display: flex;
     flex: 1;
     overflow: hidden;
+    position: relative;
   }
 
-  /* 좌측 사이드바 */
+  /* 모바일 사이드바 백드롭 (어두운 오버레이) */
+  .sidebar-backdrop {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.42);
+    z-index: 35;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .sidebar-backdrop.open {
+    display: block;
+    opacity: 1;
+  }
+
+  /* 좌측 사이드바 (데스크탑 접이식 + 모바일 드로어 겸용) */
   aside {
     width: 260px;
+    min-width: 260px;
     background: var(--bg-sidebar);
     border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
+    overflow: hidden;
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                min-width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 0.25s ease;
+    z-index: 40;
   }
+
+  /* 데스크탑에서 사이드바 접힘 상태 */
+  aside.collapsed {
+    width: 0;
+    min-width: 0;
+    border-right-color: transparent;
+  }
+
+  .sidebar-inner {
+    width: 260px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
   .sidebar-header {
-    padding: 12px 14px;
+    padding: 11px 12px;
     border-bottom: 1px solid var(--border-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
+  }
+  .sidebar-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
   }
   .unit-list {
     flex: 1;
@@ -374,9 +425,9 @@
     gap: 2px;
   }
   .subpage-tree-item {
-    padding: 5px 10px;
+    padding: 6px 10px;
     border-radius: 5px;
-    font-size: 0.82rem;
+    font-size: 0.83rem;
     color: var(--text-secondary);
     cursor: pointer;
     display: flex;
@@ -400,6 +451,7 @@
   /* 우측 콘텐츠 영역 */
   main {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -409,21 +461,47 @@
   .page-tab-bar {
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border-color);
-    padding: 8px 20px 0;
+    padding: 7px 14px 0;
     display: flex;
     align-items: center;
     gap: 6px;
     overflow-x: auto;
     flex-shrink: 0;
   }
+  .sidebar-toggle-btn {
+    padding: 5px 10px;
+    margin-bottom: 5px;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-sidebar);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .sidebar-toggle-btn:hover {
+    background: var(--bg-hover);
+  }
+  .sidebar-toggle-btn.is-open {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
   .page-tab {
-    padding: 7px 14px;
+    padding: 7px 13px;
     border: 1px solid var(--border-color);
     border-bottom: none;
     border-radius: 8px 8px 0 0;
     background: var(--bg-sidebar);
     color: var(--text-secondary);
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -452,12 +530,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     margin-bottom: 18px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
   }
-  .page-title-area { display: flex; align-items: center; gap: 6px; }
-  .page-title-area h2 { font-size: 1.25rem; }
+  .page-title-area { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .page-title-area h2 { font-size: 1.2rem; word-break: keep-all; }
 
   /* 학습 노트 표 스타일 */
   .note-body table, .rich-editor table, .print-note-body table {
@@ -495,9 +575,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     margin-bottom: 10px;
     padding-bottom: 8px;
     border-bottom: 1px dashed var(--border-color);
+    flex-wrap: wrap;
   }
   .note-tag {
     display: inline-flex;
@@ -877,9 +959,57 @@
     }
   }
 
+  /* =========================================================
+     모바일(768px 이하) 반응형: 슬라이드 드로어 목차 + 전체 폭 노트
+     ========================================================= */
   @media (max-width: 768px) {
-    aside { width: 200px; }
-    .content-scroll { padding: 14px 14px 50px; }
+    header {
+      padding: 8px 12px;
+      gap: 8px;
+    }
+    .app-title {
+      font-size: 1rem;
+    }
+    .header-controls {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 5px;
+    }
+    .btn {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+    }
+    .subject-bar {
+      padding: 6px 12px;
+    }
+
+    /* 모바일에서는 사이드바가 본문을 밀지 않고 왼쪽에서 슬라이드 오버레이로 열림 */
+    aside {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 265px;
+      min-width: 265px;
+      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.18);
+      transform: translateX(0);
+    }
+    aside.collapsed {
+      width: 265px;
+      min-width: 265px;
+      transform: translateX(-105%);
+      box-shadow: none;
+    }
+
+    .page-tab-bar {
+      padding: 6px 10px 0;
+    }
+    .content-scroll {
+      padding: 14px 14px 56px;
+    }
+    .note-card {
+      padding: 14px 15px;
+    }
   }
 </style>
 </head>
@@ -921,7 +1051,7 @@
     </div>
 
     <button class="btn" id="toggleClozeBtn" onclick="toggleAllCloze()">👁️ 정답 모두 보기</button>
-    <button class="btn" onclick="openPrintModal()" title="선택한 페이지를 교재처럼 깔끔하게 인쇄하거나 PDF로 저장합니다">🖨️ 인쇄/PDF 출력</button>
+    <button class="btn" onclick="openPrintModal()" title="선택한 페이지를 교재처럼 깔끔하게 인쇄하거나 PDF로 저장합니다">🖨️ 인쇄/PDF</button>
     <button class="btn" onclick="openBackupModal()">💾 백업/동기화</button>
   </div>
 </header>
@@ -929,14 +1059,22 @@
 <div class="subject-bar" id="subjectBar"></div>
 
 <div class="workspace">
-  <aside>
-    <div class="sidebar-header">
-      <span>📑 단원 및 페이지 목차</span>
-      <button class="btn btn-sm btn-primary" onclick="addUnit()">+ 단원</button>
-    </div>
-    <div class="unit-list" id="unitList"></div>
-    <div class="sidebar-footer">
-      <button class="btn btn-sm" style="flex:1;" onclick="openLabelModal()">🏷️ 소제목 설정</button>
+  <!-- 모바일에서 목차가 열렸을 때 바깥 터치로 닫기 위한 백드롭 -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="setSidebarOpen(false)"></div>
+
+  <aside id="unitSidebar">
+    <div class="sidebar-inner">
+      <div class="sidebar-header">
+        <span>📑 단원 및 페이지 목차</span>
+        <div class="sidebar-header-actions">
+          <button class="btn btn-sm btn-primary" onclick="addUnit()">+ 단원</button>
+          <button class="btn btn-sm" onclick="setSidebarOpen(false)" title="목차 왼쪽으로 접기">◀</button>
+        </div>
+      </div>
+      <div class="unit-list" id="unitList"></div>
+      <div class="sidebar-footer">
+        <button class="btn btn-sm" style="flex:1;" onclick="openLabelModal()">🏷️ 소제목 설정</button>
+      </div>
     </div>
   </aside>
 
@@ -954,7 +1092,7 @@
 
       <div class="editor-box" id="editorBox" style="display:none;">
         <div class="editor-top-row">
-          <div style="display:flex; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <strong id="editorModeTitle">새 노트 작성</strong>
             <select id="noteLabelSelect" style="padding:4px 8px; border-radius:5px; border:1px solid var(--border-color); background:var(--bg-input); color:var(--text-primary);"></select>
             <button class="btn btn-sm" onclick="openLabelModal()">+ 소제목 관리</button>
@@ -1052,7 +1190,7 @@
       <button class="btn btn-sm" onclick="closeModal('roomModal')">✕</button>
     </div>
     <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.55; margin-bottom:12px;">
-      PC와 아이패드(태블릿·스마트폰)에서 동일한 <b>방 ID</b>를 입력하면 작성한 정리노트, 과목, 단원, 스킨 설정이 실시간으로 자동 동기화됩니다.
+      PC와 아이패드·스마트폰에서 동일한 <b>방 ID</b>를 입력하면 작성한 정리노트, 과목, 단원, 스킨 설정이 실시간으로 자동 동기화됩니다.
     </p>
     <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;">
       <label style="font-size:0.82rem; font-weight:700;">현재 동기화 방 ID (컬렉션: timetables)</label>
@@ -1147,7 +1285,7 @@
       <button class="btn btn-sm" onclick="closeModal('backupModal')">✕</button>
     </div>
     <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.5; margin-bottom:14px;">
-      Firebase 실시간 클라우드 동기화 또는 JSON 백업 파일을 통해 PC와 아이패드 간에 데이터를 안전하게 보관·복원할 수 있습니다.
+      Firebase 실시간 클라우드 동기화 또는 JSON 백업 파일을 통해 PC와 아이패드·스마트폰 간에 데이터를 안전하게 보관·복원할 수 있습니다.
     </p>
     <div style="display:flex; flex-direction:column; gap:10px;">
       <button class="btn" style="justify-content:center; padding:10px; border-color:var(--accent); color:var(--accent); font-weight:700;" onclick="closeModal('backupModal'); openRoomModal();">
@@ -1177,7 +1315,7 @@
   const DB_NAME = 'SmartStudyNotebookDB';
   const DB_VERSION = 1;
   const STORE_NAME = 'notebookState';
-  const ROOM_STORAGE_KEY = 'jihyun_notebook_room_id';
+  const ROOM_STORAGE_KEY = 'hs_smart_notebook_room_id';
   const DEFAULT_ROOM_ID = 'JH_notebook_0629';
   const FIRESTORE_COLLECTION = 'timetables';
 
@@ -1202,6 +1340,9 @@
   let roomId = getSavedRoomId();
   let unsubscribeFirestore = null;
   let isRemoteUpdate = false;
+
+  /* 모바일(768px 이하)에서는 기본적으로 목차를 접어두고, 데스크탑에서는 펼쳐둠 */
+  let isSidebarOpen = window.innerWidth > 768;
 
   const DEFAULT_STATE = {
     appTitle: "지현's 정리노트",
@@ -1306,6 +1447,41 @@
       setTimeout(() => item.remove(), 250);
     }, 2600);
   }
+
+  /* =========================================================
+     사이드바(목차) 접기/펼치기 제어 (아코디언 / 모바일 드로어)
+     ========================================================= */
+  function applySidebarState() {
+    const sidebar = document.getElementById('unitSidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    const toggleBtn = document.getElementById('sidebarToggleBtn');
+    const isMobile = window.innerWidth <= 768;
+
+    if (sidebar) {
+      sidebar.classList.toggle('collapsed', !isSidebarOpen);
+    }
+    if (backdrop) {
+      backdrop.classList.toggle('open', isMobile && isSidebarOpen);
+    }
+    if (toggleBtn) {
+      toggleBtn.classList.toggle('is-open', isSidebarOpen);
+      toggleBtn.textContent = isSidebarOpen ? '✕ 목차 닫기' : '☰ 목차';
+    }
+  }
+
+  function toggleSidebar() {
+    isSidebarOpen = !isSidebarOpen;
+    applySidebarState();
+  }
+
+  function setSidebarOpen(open) {
+    isSidebarOpen = open;
+    applySidebarState();
+  }
+
+  window.addEventListener('resize', () => {
+    applySidebarState();
+  });
 
   /* =========================================================
      실행취소(Undo) / 다시실행(Redo) 이력 관리
@@ -1526,6 +1702,7 @@
     setTheme(state.theme || 'light', false);
     renderAppTitle();
     renderAll();
+    applySidebarState();
     updateHistoryButtons();
     initFirebase();
 
@@ -1815,6 +1992,9 @@
           closeEditor();
           saveState();
           renderAll();
+          if (window.innerWidth <= 768) {
+            setSidebarOpen(false);
+          }
         }
       }, [
         el('span', {
@@ -1835,6 +2015,10 @@
             closeEditor();
             saveState();
             renderAll();
+            /* 모바일에서 페이지 선택 시 목차 자동 접기 */
+            if (window.innerWidth <= 768) {
+              setSidebarOpen(false);
+            }
           }
         }, [
           el('span', { text: '📄 ' + page.title })
@@ -1900,6 +2084,17 @@
   function renderPageTabs() {
     const bar = document.getElementById('pageTabBar');
     bar.innerHTML = '';
+
+    /* 맨 왼쪽에 목차 접기/펼치기 아코디언 토글 버튼 배치 */
+    bar.appendChild(el('button', {
+      type: 'button',
+      id: 'sidebarToggleBtn',
+      className: 'sidebar-toggle-btn' + (isSidebarOpen ? ' is-open' : ''),
+      text: isSidebarOpen ? '✕ 목차 닫기' : '☰ 목차',
+      title: '단원 목차 접기/펼치기',
+      onClick: toggleSidebar
+    }));
+
     const unit = getActiveUnit();
     if (!unit) return;
 
