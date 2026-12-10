@@ -246,7 +246,33 @@
     cursor: pointer;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: var(--bg-hover); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { opacity: 0.9; background: var(--accent); }
+  .btn-danger { color: #ef4444; border-color: #fca5a5; }
+  .btn-danger:hover { background: #fef2f2; }
+  [data-theme="dark"] .btn-danger:hover { background: #3f1d1d; }
+  .btn-sm { padding: 4px 8px; font-size: 0.78rem; }
+
+  .icon-edit-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 4px 6px;
+    border-radius: 5px;
+    opacity: 0.65;
+    flex-shrink: 0;
     transition: all 0.15s;
   }
   .btn:hover { background: var(--bg-hover); }
@@ -300,6 +326,7 @@
     align-items: center;
     gap: 7px;
     white-space: nowrap;
+    flex-shrink: 0;
     transition: all 0.15s;
   }
   .subject-tab:hover { background: var(--bg-hover); }
@@ -339,8 +366,20 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     font-weight: 700;
     font-size: 0.9rem;
+  }
+  .sidebar-header-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sidebar-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
   }
   .unit-list {
     flex: 1;
@@ -429,6 +468,7 @@
     align-items: center;
     gap: 6px;
     white-space: nowrap;
+    flex-shrink: 0;
   }
   .page-tab.active {
     background: var(--bg-main);
@@ -604,6 +644,8 @@
     border-radius: 4px;
     font-size: 0.8rem;
     cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .toolbar button:hover { background: var(--bg-hover); }
   .toolbar-divider { width: 1px; height: 18px; background: var(--border-color); margin: 0 2px; }
@@ -910,8 +952,8 @@
       top: 0;
       left: 0;
       bottom: 0;
-      width: 270px;
-      max-width: 82vw;
+      width: 280px;
+      max-width: 85vw;
       z-index: 900;
       transform: translateX(-100%);
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -921,7 +963,7 @@
       transform: translateX(0);
     }
     .sidebar-header {
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       padding: 12px;
     }
     .content-scroll { padding: 14px 14px 50px; }
@@ -980,10 +1022,10 @@
 <div class="workspace">
   <aside id="unitSidebar">
     <div class="sidebar-header">
-      <span>📑 단원 목차</span>
-      <div style="display:flex; align-items:center; gap:4px;">
-        <button class="btn btn-sm btn-primary" onclick="addUnit()">+ 단원</button>
-        <button class="btn btn-sm mobile-sidebar-close" onclick="closeMobileSidebar()" title="목차 닫기">✕</button>
+      <span class="sidebar-header-title">📑 단원 목차</span>
+      <div class="sidebar-header-actions">
+        <button type="button" class="btn btn-sm btn-primary" onclick="addUnit()">+ 단원</button>
+        <button type="button" class="btn btn-sm mobile-sidebar-close" onclick="closeMobileSidebar()" title="목차 닫기">✕</button>
       </div>
     </div>
     <div class="unit-list" id="unitList"></div>
@@ -1946,28 +1988,56 @@
 
   function renderSubjects() {
     const bar = document.getElementById('subjectBar');
+    if (!bar) return;
     bar.innerHTML = '';
+
     state.subjects.forEach(sub => {
-      const btn = el('button', {
+      const tab = el('button', {
+        type: 'button',
         className: 'subject-tab' + (sub.id === state.activeSubjectId ? ' active' : ''),
         onClick: () => {
           state.activeSubjectId = sub.id;
-          const firstUnit = sub.units[0];
-          state.activeUnitId = firstUnit ? firstUnit.id : null;
-          state.activePageId = (firstUnit && firstUnit.pages[0]) ? firstUnit.pages[0].id : null;
+          state.activeUnitId = sub.units[0]?.id || null;
+          state.activePageId = sub.units[0]?.pages[0]?.id || null;
           closeEditor();
           saveState({ syncMeta: true });
           renderAll();
         }
       }, [
-        el('span', { className: 'subject-dot', style: 'background:' + (sub.color || '#3b82f6') + ';' }),
-        sub.name
+        el('span', { className: 'subject-dot', style: 'background-color:' + (sub.color || '#3b82f6') }),
+        el('span', { text: sub.name })
       ]);
-      bar.appendChild(btn);
+      bar.appendChild(tab);
     });
 
-    bar.appendChild(el('button', { className: 'btn btn-sm', text: '+ 과목', onClick: openSubjectModal }));
-    bar.appendChild(el('button', { className: 'btn btn-sm', text: '⚙️', title: '과목 순서 · 색상 · 이름 관리', onClick: openSubjectModal }));
+    bar.appendChild(el('button', { type: 'button', className: 'btn btn-sm', text: '+ 과목', title: '새 과목 즉시 추가', onClick: addSubjectQuick }));
+    bar.appendChild(el('button', { type: 'button', className: 'btn btn-sm', text: '⚙️', title: '과목 순서 · 색상 · 이름 관리', onClick: openSubjectModal }));
+  }
+
+  function addSubjectQuick() {
+    const name = prompt('추가할 새 과목 이름을 입력하세요:');
+    if (!name || !name.trim()) return;
+    const trimmed = name.trim();
+    const palette = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#ef4444', '#06b6d4'];
+    const autoColor = palette[state.subjects.length % palette.length];
+
+    pushUndoSnapshot();
+    const newId = 'sub_' + Date.now();
+    const uId = 'u_' + Date.now();
+    const pId = 'p_' + Date.now();
+    state.subjects.push({
+      id: newId,
+      name: trimmed,
+      color: autoColor,
+      units: [{ id: uId, title: '1단원. 기본 개념', pages: [{ id: pId, title: '1-1 핵심 정리', notes: [] }] }]
+    });
+    state.activeSubjectId = newId;
+    state.activeUnitId = uId;
+    state.activePageId = pId;
+    syncSubjectListeners(state.subjects.map(s => s.id));
+    saveState({ syncMeta: true, subjectIds: [newId] });
+    renderAll();
+    showToast(`'${trimmed}' 과목이 추가되었습니다.`);
   }
 
   function openSubjectModal() {
