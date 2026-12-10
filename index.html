@@ -42,7 +42,7 @@
     --cloze-text: #3b3024;
   }
 
-  /* 세이지(Sage) 테마 */
+  /* 세이지(Sage) 테마 추가 */
   [data-theme="sage"] {
     --bg-main: #eef3ef;
     --bg-surface: #f8fbf8;
@@ -51,7 +51,7 @@
     --bg-input: #ffffff;
     --text-primary: #1c2e22;
     --text-secondary: #526b5a;
-    --text-muted: #728a7a;
+    --text-muted: #6b8273;
     --border-color: #cddbd0;
     --accent: #15803d;
     --accent-soft: #dcfce7;
@@ -83,7 +83,6 @@
     background-color: var(--bg-main);
     color: var(--text-primary);
     height: 100vh;
-    height: 100dvh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -94,28 +93,26 @@
   header {
     background-color: var(--bg-surface);
     border-bottom: 1px solid var(--border-color);
-    padding: 8px 16px;
+    padding: 10px 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     flex-shrink: 0;
     flex-wrap: wrap;
-    z-index: 20;
   }
 
   .header-left {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
-    min-width: 0;
   }
 
   .app-title-wrap {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     cursor: pointer;
     padding: 4px 8px;
     border-radius: 6px;
@@ -123,13 +120,12 @@
   }
   .app-title-wrap:hover { background: var(--bg-hover); }
   .app-title {
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     font-weight: 700;
     letter-spacing: -0.02em;
-    white-space: nowrap;
   }
   .app-title-input {
-    font-size: 1.05rem;
+    font-size: 1.15rem;
     font-weight: 700;
     padding: 3px 8px;
     border: 1.5px solid var(--accent);
@@ -137,7 +133,6 @@
     background: var(--bg-input);
     color: var(--text-primary);
     outline: none;
-    max-width: 180px;
   }
 
   /* Firebase 동기화 상태 배지 */
@@ -147,14 +142,13 @@
     gap: 6px;
     padding: 4px 10px;
     border-radius: 999px;
-    font-size: 0.74rem;
+    font-size: 0.76rem;
     font-weight: 600;
     border: 1px solid var(--border-color);
     background: var(--bg-sidebar);
     color: var(--text-secondary);
     cursor: pointer;
     transition: all 0.15s;
-    white-space: nowrap;
   }
   .sync-badge:hover {
     background: var(--bg-hover);
@@ -181,11 +175,11 @@
   .header-controls {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
   }
 
-  /* 실행취소 / 다시실행 버튼 그룹 */
+  /* 실행취소 / 다시실행 버튼 그룹 (참조 UI 스타일) */
   .history-group {
     display: inline-flex;
     border: 1px solid var(--border-color);
@@ -197,8 +191,8 @@
     border: none;
     background: var(--bg-surface);
     color: var(--text-primary);
-    padding: 5px 10px;
-    font-size: 0.85rem;
+    padding: 6px 11px;
+    font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.15s, opacity 0.15s;
@@ -214,7 +208,7 @@
     cursor: not-allowed;
   }
 
-  /* 테마(스킨) 원형 컬러 팔레트 토글 UI */
+  /* 테마(스킨) 원형 컬러 팔레트 토글 UI (참조 UI 동일 스타일) */
   .theme-pill-group {
     display: inline-flex;
     align-items: center;
@@ -225,8 +219,8 @@
     background: var(--bg-sidebar);
   }
   .theme-swatch {
-    width: 19px;
-    height: 19px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     cursor: pointer;
     transition: transform 0.15s, box-shadow 0.15s;
@@ -242,19 +236,18 @@
   }
 
   .btn {
-    padding: 6px 11px;
+    padding: 6px 12px;
     border-radius: 6px;
     border: 1px solid var(--border-color);
     background: var(--bg-surface);
     color: var(--text-primary);
-    font-size: 0.82rem;
+    font-size: 0.85rem;
     font-weight: 500;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 5px;
     transition: all 0.15s;
-    white-space: nowrap;
   }
   .btn:hover { background: var(--bg-hover); }
   .btn-primary {
@@ -287,25 +280,25 @@
   .subject-bar {
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border-color);
-    padding: 7px 16px;
+    padding: 8px 18px;
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     overflow-x: auto;
     flex-shrink: 0;
   }
   .subject-tab {
-    padding: 5px 13px;
+    padding: 6px 14px;
     border-radius: 20px;
     border: 1px solid var(--border-color);
     background: var(--bg-surface);
     color: var(--text-secondary);
-    font-size: 0.85rem;
+    font-size: 0.88rem;
     font-weight: 500;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     white-space: nowrap;
     transition: all 0.15s;
   }
@@ -317,8 +310,8 @@
     font-weight: 700;
   }
   .subject-dot {
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     display: inline-block;
     flex-shrink: 0;
@@ -329,69 +322,25 @@
     display: flex;
     flex: 1;
     overflow: hidden;
-    position: relative;
   }
 
-  /* 모바일 사이드바 백드롭 (어두운 오버레이) */
-  .sidebar-backdrop {
-    display: none;
-    position: absolute;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.42);
-    z-index: 35;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-  }
-  .sidebar-backdrop.open {
-    display: block;
-    opacity: 1;
-  }
-
-  /* 좌측 사이드바 (데스크탑 접이식 + 모바일 드로어 겸용) */
+  /* 좌측 사이드바 */
   aside {
     width: 260px;
-    min-width: 260px;
     background: var(--bg-sidebar);
     border-right: 1px solid var(--border-color);
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    overflow: hidden;
-    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-                min-width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-                transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-                border-color 0.25s ease;
-    z-index: 40;
   }
-
-  /* 데스크탑에서 사이드바 접힘 상태 */
-  aside.collapsed {
-    width: 0;
-    min-width: 0;
-    border-right-color: transparent;
-  }
-
-  .sidebar-inner {
-    width: 260px;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-  }
-
   .sidebar-header {
-    padding: 11px 12px;
+    padding: 12px 14px;
     border-bottom: 1px solid var(--border-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 6px;
     font-weight: 700;
-    font-size: 0.88rem;
-  }
-  .sidebar-header-actions {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    font-size: 0.9rem;
   }
   .unit-list {
     flex: 1;
@@ -425,9 +374,9 @@
     gap: 2px;
   }
   .subpage-tree-item {
-    padding: 6px 10px;
+    padding: 5px 10px;
     border-radius: 5px;
-    font-size: 0.83rem;
+    font-size: 0.82rem;
     color: var(--text-secondary);
     cursor: pointer;
     display: flex;
@@ -451,7 +400,6 @@
   /* 우측 콘텐츠 영역 */
   main {
     flex: 1;
-    min-width: 0;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -461,47 +409,21 @@
   .page-tab-bar {
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border-color);
-    padding: 7px 14px 0;
+    padding: 8px 20px 0;
     display: flex;
     align-items: center;
     gap: 6px;
     overflow-x: auto;
     flex-shrink: 0;
   }
-  .sidebar-toggle-btn {
-    padding: 5px 10px;
-    margin-bottom: 5px;
-    border-radius: 6px;
-    border: 1px solid var(--border-color);
-    background: var(--bg-sidebar);
-    color: var(--text-primary);
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: all 0.15s;
-  }
-  .sidebar-toggle-btn:hover {
-    background: var(--bg-hover);
-  }
-  .sidebar-toggle-btn.is-open {
-    background: var(--accent-soft);
-    color: var(--accent);
-    border-color: var(--accent);
-  }
-
   .page-tab {
-    padding: 7px 13px;
+    padding: 7px 14px;
     border: 1px solid var(--border-color);
     border-bottom: none;
     border-radius: 8px 8px 0 0;
     background: var(--bg-sidebar);
     color: var(--text-secondary);
-    font-size: 0.84rem;
+    font-size: 0.85rem;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -530,14 +452,12 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
     margin-bottom: 18px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--border-color);
-    flex-wrap: wrap;
   }
-  .page-title-area { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .page-title-area h2 { font-size: 1.2rem; word-break: keep-all; }
+  .page-title-area { display: flex; align-items: center; gap: 6px; }
+  .page-title-area h2 { font-size: 1.25rem; }
 
   /* 학습 노트 표 스타일 */
   .note-body table, .rich-editor table, .print-note-body table {
@@ -575,11 +495,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
     margin-bottom: 10px;
     padding-bottom: 8px;
     border-bottom: 1px dashed var(--border-color);
-    flex-wrap: wrap;
   }
   .note-tag {
     display: inline-flex;
@@ -959,57 +877,9 @@
     }
   }
 
-  /* =========================================================
-     모바일(768px 이하) 반응형: 슬라이드 드로어 목차 + 전체 폭 노트
-     ========================================================= */
   @media (max-width: 768px) {
-    header {
-      padding: 8px 12px;
-      gap: 8px;
-    }
-    .app-title {
-      font-size: 1rem;
-    }
-    .header-controls {
-      width: 100%;
-      justify-content: flex-start;
-      gap: 5px;
-    }
-    .btn {
-      padding: 5px 9px;
-      font-size: 0.78rem;
-    }
-    .subject-bar {
-      padding: 6px 12px;
-    }
-
-    /* 모바일에서는 사이드바가 본문을 밀지 않고 왼쪽에서 슬라이드 오버레이로 열림 */
-    aside {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: 265px;
-      min-width: 265px;
-      box-shadow: 4px 0 20px rgba(0, 0, 0, 0.18);
-      transform: translateX(0);
-    }
-    aside.collapsed {
-      width: 265px;
-      min-width: 265px;
-      transform: translateX(-105%);
-      box-shadow: none;
-    }
-
-    .page-tab-bar {
-      padding: 6px 10px 0;
-    }
-    .content-scroll {
-      padding: 14px 14px 56px;
-    }
-    .note-card {
-      padding: 14px 15px;
-    }
+    aside { width: 200px; }
+    .content-scroll { padding: 14px 14px 50px; }
   }
 </style>
 </head>
@@ -1051,7 +921,7 @@
     </div>
 
     <button class="btn" id="toggleClozeBtn" onclick="toggleAllCloze()">👁️ 정답 모두 보기</button>
-    <button class="btn" onclick="openPrintModal()" title="선택한 페이지를 교재처럼 깔끔하게 인쇄하거나 PDF로 저장합니다">🖨️ 인쇄/PDF</button>
+    <button class="btn" onclick="openPrintModal()" title="선택한 페이지를 교재처럼 깔끔하게 인쇄하거나 PDF로 저장합니다">🖨️ 인쇄/PDF 출력</button>
     <button class="btn" onclick="openBackupModal()">💾 백업/동기화</button>
   </div>
 </header>
@@ -1059,22 +929,14 @@
 <div class="subject-bar" id="subjectBar"></div>
 
 <div class="workspace">
-  <!-- 모바일에서 목차가 열렸을 때 바깥 터치로 닫기 위한 백드롭 -->
-  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="setSidebarOpen(false)"></div>
-
-  <aside id="unitSidebar">
-    <div class="sidebar-inner">
-      <div class="sidebar-header">
-        <span>📑 단원 및 페이지 목차</span>
-        <div class="sidebar-header-actions">
-          <button class="btn btn-sm btn-primary" onclick="addUnit()">+ 단원</button>
-          <button class="btn btn-sm" onclick="setSidebarOpen(false)" title="목차 왼쪽으로 접기">◀</button>
-        </div>
-      </div>
-      <div class="unit-list" id="unitList"></div>
-      <div class="sidebar-footer">
-        <button class="btn btn-sm" style="flex:1;" onclick="openLabelModal()">🏷️ 소제목 설정</button>
-      </div>
+  <aside>
+    <div class="sidebar-header">
+      <span>📑 단원 및 페이지 목차</span>
+      <button class="btn btn-sm btn-primary" onclick="addUnit()">+ 단원</button>
+    </div>
+    <div class="unit-list" id="unitList"></div>
+    <div class="sidebar-footer">
+      <button class="btn btn-sm" style="flex:1;" onclick="openLabelModal()">🏷️ 소제목 설정</button>
     </div>
   </aside>
 
@@ -1092,7 +954,7 @@
 
       <div class="editor-box" id="editorBox" style="display:none;">
         <div class="editor-top-row">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:8px;">
             <strong id="editorModeTitle">새 노트 작성</strong>
             <select id="noteLabelSelect" style="padding:4px 8px; border-radius:5px; border:1px solid var(--border-color); background:var(--bg-input); color:var(--text-primary);"></select>
             <button class="btn btn-sm" onclick="openLabelModal()">+ 소제목 관리</button>
@@ -1190,7 +1052,8 @@
       <button class="btn btn-sm" onclick="closeModal('roomModal')">✕</button>
     </div>
     <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.55; margin-bottom:12px;">
-      PC와 아이패드·스마트폰에서 동일한 <b>방 ID</b>를 입력하면 작성한 정리노트, 과목, 단원, 스킨 설정이 실시간으로 자동 동기화됩니다.
+      PC와 아이패드(태블릿·스마트폰)에서 동일한 <b>방 ID</b>를 입력하면 작성한 정리노트, 과목, 단원, 스킨 설정이 실시간으로 자동 동기화됩니다.<br>
+      <small style="opacity:0.8;">(대용량 안전 설계: 과목별로 문서가 분산 저장되어 용량 초과 위험이 대폭 줄어듭니다)</small>
     </p>
     <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:14px;">
       <label style="font-size:0.82rem; font-weight:700;">현재 동기화 방 ID (컬렉션: timetables)</label>
@@ -1285,7 +1148,7 @@
       <button class="btn btn-sm" onclick="closeModal('backupModal')">✕</button>
     </div>
     <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.5; margin-bottom:14px;">
-      Firebase 실시간 클라우드 동기화 또는 JSON 백업 파일을 통해 PC와 아이패드·스마트폰 간에 데이터를 안전하게 보관·복원할 수 있습니다.
+      Firebase 실시간 클라우드 동기화 또는 JSON 백업 파일을 통해 PC와 아이패드 간에 데이터를 안전하게 보관·복원할 수 있습니다.
     </p>
     <div style="display:flex; flex-direction:column; gap:10px;">
       <button class="btn" style="justify-content:center; padding:10px; border-color:var(--accent); color:var(--accent); font-weight:700;" onclick="closeModal('backupModal'); openRoomModal();">
@@ -1315,9 +1178,10 @@
   const DB_NAME = 'SmartStudyNotebookDB';
   const DB_VERSION = 1;
   const STORE_NAME = 'notebookState';
-  const ROOM_STORAGE_KEY = 'hs_smart_notebook_room_id';
+  const ROOM_STORAGE_KEY = 'jihyun_notebook_room_id';
   const DEFAULT_ROOM_ID = 'JH_notebook_0629';
   const FIRESTORE_COLLECTION = 'timetables';
+  const MAX_DOC_BYTES = 920000; // Firestore 1MB 문서 한도 안전 기준
 
   function getSavedRoomId() {
     try {
@@ -1338,11 +1202,10 @@
   let db = null;
   let firestoreDb = null;
   let roomId = getSavedRoomId();
-  let unsubscribeFirestore = null;
+  let unsubscribeMeta = null;
+  let subjectUnsubs = new Map(); // subjectId -> unsubscribe fn
+  let oversizedSubjects = new Set(); // 920KB 초과로 로컬 전용 저장 중인 과목 ID 집합
   let isRemoteUpdate = false;
-
-  /* 모바일(768px 이하)에서는 기본적으로 목차를 접어두고, 데스크탑에서는 펼쳐둠 */
-  let isSidebarOpen = window.innerWidth > 768;
 
   const DEFAULT_STATE = {
     appTitle: "지현's 정리노트",
@@ -1445,43 +1308,8 @@
       item.style.opacity = '0';
       item.style.transform = 'translateY(6px)';
       setTimeout(() => item.remove(), 250);
-    }, 2600);
+    }, 2800);
   }
-
-  /* =========================================================
-     사이드바(목차) 접기/펼치기 제어 (아코디언 / 모바일 드로어)
-     ========================================================= */
-  function applySidebarState() {
-    const sidebar = document.getElementById('unitSidebar');
-    const backdrop = document.getElementById('sidebarBackdrop');
-    const toggleBtn = document.getElementById('sidebarToggleBtn');
-    const isMobile = window.innerWidth <= 768;
-
-    if (sidebar) {
-      sidebar.classList.toggle('collapsed', !isSidebarOpen);
-    }
-    if (backdrop) {
-      backdrop.classList.toggle('open', isMobile && isSidebarOpen);
-    }
-    if (toggleBtn) {
-      toggleBtn.classList.toggle('is-open', isSidebarOpen);
-      toggleBtn.textContent = isSidebarOpen ? '✕ 목차 닫기' : '☰ 목차';
-    }
-  }
-
-  function toggleSidebar() {
-    isSidebarOpen = !isSidebarOpen;
-    applySidebarState();
-  }
-
-  function setSidebarOpen(open) {
-    isSidebarOpen = open;
-    applySidebarState();
-  }
-
-  window.addEventListener('resize', () => {
-    applySidebarState();
-  });
 
   /* =========================================================
      실행취소(Undo) / 다시실행(Redo) 이력 관리
@@ -1507,9 +1335,17 @@
   function undo() {
     if (undoStack.length === 0) return;
     redoStack.push(cloneState(state));
+    const prevSubjectIds = new Set(state.subjects.map(s => s.id));
     state = undoStack.pop();
+    const nextSubjectIds = new Set(state.subjects.map(s => s.id));
+
+    // 실행 취소로 제거된 과목 문서 정리
+    prevSubjectIds.forEach(id => {
+      if (!nextSubjectIds.has(id)) deleteSubjectDocFromFirebase(id);
+    });
+
     closeEditor();
-    saveState();
+    saveState({ syncMeta: true, syncAllSubjects: true });
     setTheme(state.theme || 'light', false);
     renderAppTitle();
     renderAll();
@@ -1520,9 +1356,16 @@
   function redo() {
     if (redoStack.length === 0) return;
     undoStack.push(cloneState(state));
+    const prevSubjectIds = new Set(state.subjects.map(s => s.id));
     state = redoStack.pop();
+    const nextSubjectIds = new Set(state.subjects.map(s => s.id));
+
+    prevSubjectIds.forEach(id => {
+      if (!nextSubjectIds.has(id)) deleteSubjectDocFromFirebase(id);
+    });
+
     closeEditor();
-    saveState();
+    saveState({ syncMeta: true, syncAllSubjects: true });
     setTheme(state.theme || 'light', false);
     renderAppTitle();
     renderAll();
@@ -1531,7 +1374,7 @@
   }
 
   /* =========================================================
-     IndexedDB 및 Firebase 실시간 동기화
+     IndexedDB 로컬 저장 및 Firebase 과목별 분산 실시간 동기화
      ========================================================= */
   function initDB() {
     return new Promise((resolve, reject) => {
@@ -1550,12 +1393,34 @@
     });
   }
 
-  function saveState() {
-    if (db) {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put(state, 'main');
+  function saveLocalOnly() {
+    if (!db) return;
+    const tx = db.transaction(STORE_NAME, 'readwrite');
+    tx.objectStore(STORE_NAME).put(state, 'main');
+  }
+
+  /**
+   * saveState 옵션:
+   * - syncMeta: boolean (기본 true) -> __meta 문서 동기화
+   * - subjectIds: string[] -> 특정 과목 문서들(__sub_{id}) 동기화
+   * - syncAllSubjects: boolean -> 모든 과목 문서 동기화
+   */
+  function saveState(options = {}) {
+    saveLocalOnly();
+    if (!firestoreDb || isRemoteUpdate) return;
+
+    const syncMeta = options.syncMeta !== undefined ? options.syncMeta : true;
+    const syncAllSubjects = !!options.syncAllSubjects;
+    const targetSubjectIds = Array.isArray(options.subjectIds) ? options.subjectIds : [];
+
+    if (syncMeta) {
+      syncMetaToFirebase();
     }
-    syncToFirebase();
+    if (syncAllSubjects) {
+      state.subjects.forEach(sub => syncSubjectToFirebase(sub.id));
+    } else if (targetSubjectIds.length > 0) {
+      Array.from(new Set(targetSubjectIds)).forEach(id => syncSubjectToFirebase(id));
+    }
   }
 
   function loadState() {
@@ -1580,6 +1445,18 @@
     if (label) label.textContent = text;
     if (dot) {
       dot.className = 'sync-dot ' + status;
+    }
+  }
+
+  function refreshOnlineBadge() {
+    if (oversizedSubjects.size > 0) {
+      const names = state.subjects
+        .filter(s => oversizedSubjects.has(s.id))
+        .map(s => s.name)
+        .join(', ');
+      setSyncStatus('offline', `일부 로컬 저장 (${names || '용량 초과'})`);
+    } else {
+      setSyncStatus('online', `분산 동기화됨 (${roomId})`);
     }
   }
 
@@ -1608,71 +1485,273 @@
     }
   }
 
-  function syncToFirebase() {
+  function syncMetaToFirebase() {
     if (!firestoreDb || isRemoteUpdate) return;
-    const payloadStr = JSON.stringify(state);
-    // Firestore 단일 문서 1MB 제한 보호 (약 900KB 초과 시 로컬 전용 유지 안내)
-    if (new Blob([payloadStr]).size > 900000) {
-      setSyncStatus('offline', '로컬 저장 (용량 초과)');
-      showToast('첨부 미디어 용량이 커서 기기 로컬(IndexedDB)에만 저장되었습니다.');
-      return;
-    }
+    const metaPayload = {
+      appTitle: state.appTitle,
+      theme: state.theme,
+      revealAllCloze: state.revealAllCloze,
+      labels: state.labels,
+      subjectOrder: state.subjects.map(s => s.id),
+      activeSubjectId: state.activeSubjectId,
+      activeUnitId: state.activeUnitId,
+      activePageId: state.activePageId
+    };
+
     setSyncStatus('syncing', '저장 중...');
-    firestoreDb.collection(FIRESTORE_COLLECTION).doc(roomId).set({
-      payload: payloadStr,
-      appType: 'notebook',
+    firestoreDb.collection(FIRESTORE_COLLECTION).doc(`${roomId}__meta`).set({
+      payload: JSON.stringify(metaPayload),
+      appType: 'notebook_v2',
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true })
     .then(() => {
-      setSyncStatus('online', `동기화됨 (${roomId})`);
+      refreshOnlineBadge();
     })
     .catch((err) => {
-      console.error('Firestore 저장 실패:', err);
+      console.error('Firestore 메타 저장 실패:', err);
       setSyncStatus('offline', '오프라인 저장');
     });
   }
 
-  function connectRoom(newRoomId) {
+  function syncSubjectToFirebase(subjectId) {
+    if (!firestoreDb || isRemoteUpdate) return;
+    const sub = state.subjects.find(s => s.id === subjectId);
+    if (!sub) return;
+
+    const payloadStr = JSON.stringify(sub);
+    const byteSize = new Blob([payloadStr]).size;
+
+    if (byteSize > MAX_DOC_BYTES) {
+      oversizedSubjects.add(subjectId);
+      refreshOnlineBadge();
+      showToast(`[${sub.name}] 과목 용량이 920KB를 초과하여 기기 로컬(IndexedDB)에만 저장되었습니다. 다른 과목은 정상 동기화됩니다.`);
+      return;
+    }
+
+    oversizedSubjects.delete(subjectId);
+    setSyncStatus('syncing', '저장 중...');
+    firestoreDb.collection(FIRESTORE_COLLECTION).doc(`${roomId}__sub_${subjectId}`).set({
+      payload: payloadStr,
+      appType: 'notebook_v2',
+      subjectId: subjectId,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true })
+    .then(() => {
+      refreshOnlineBadge();
+    })
+    .catch((err) => {
+      console.error(`Firestore 과목(${sub.name}) 저장 실패:`, err);
+      setSyncStatus('offline', '오프라인 저장');
+    });
+  }
+
+  function deleteSubjectDocFromFirebase(subjectId) {
+    oversizedSubjects.delete(subjectId);
+    if (subjectUnsubs.has(subjectId)) {
+      subjectUnsubs.get(subjectId)();
+      subjectUnsubs.delete(subjectId);
+    }
+    if (!firestoreDb || isRemoteUpdate) return;
+    firestoreDb.collection(FIRESTORE_COLLECTION).doc(`${roomId}__sub_${subjectId}`).delete().catch(() => {});
+  }
+
+  function clearAllRoomListeners() {
+    if (unsubscribeMeta) {
+      unsubscribeMeta();
+      unsubscribeMeta = null;
+    }
+    subjectUnsubs.forEach(unsub => unsub());
+    subjectUnsubs.clear();
+    oversizedSubjects.clear();
+  }
+
+  function syncSubjectListeners(subjectIds) {
+    if (!firestoreDb) return;
+    const targetSet = new Set(subjectIds);
+
+    // 목록에서 빠진 과목 구독 해제
+    subjectUnsubs.forEach((unsub, subId) => {
+      if (!targetSet.has(subId)) {
+        unsub();
+        subjectUnsubs.delete(subId);
+      }
+    });
+
+    // 새 과목 문서 실시간 구독 등록
+    subjectIds.forEach(subId => {
+      if (subjectUnsubs.has(subId)) return;
+      const unsub = firestoreDb.collection(FIRESTORE_COLLECTION).doc(`${roomId}__sub_${subId}`).onSnapshot((doc) => {
+        if (!doc.exists || !doc.data().payload) return;
+        try {
+          const remoteSub = JSON.parse(doc.data().payload);
+          if (!remoteSub || !remoteSub.id || !Array.isArray(remoteSub.units)) return;
+
+          isRemoteUpdate = true;
+          const idx = state.subjects.findIndex(s => s.id === remoteSub.id);
+          if (idx >= 0) {
+            state.subjects[idx] = remoteSub;
+          } else {
+            state.subjects.push(remoteSub);
+          }
+
+          ensureValidActiveSelection();
+          saveLocalOnly();
+          renderAll();
+          isRemoteUpdate = false;
+          refreshOnlineBadge();
+        } catch (err) {
+          console.error('과목 원격 데이터 파싱 오류:', err);
+          isRemoteUpdate = false;
+        }
+      }, (err) => {
+        console.error('과목 Firestore 구독 오류:', err);
+      });
+      subjectUnsubs.set(subId, unsub);
+    });
+  }
+
+  function ensureValidActiveSelection() {
+    if (!state.subjects || state.subjects.length === 0) {
+      state.subjects = cloneState(DEFAULT_STATE.subjects);
+    }
+    let activeSub = state.subjects.find(s => s.id === state.activeSubjectId);
+    if (!activeSub) {
+      activeSub = state.subjects[0];
+      state.activeSubjectId = activeSub.id;
+    }
+    let activeUnit = activeSub.units?.find(u => u.id === state.activeUnitId);
+    if (!activeUnit && activeSub.units && activeSub.units.length > 0) {
+      activeUnit = activeSub.units[0];
+      state.activeUnitId = activeUnit.id;
+    }
+    if (activeUnit && activeUnit.pages && activeUnit.pages.length > 0) {
+      const hasPage = activeUnit.pages.some(p => p.id === state.activePageId);
+      if (!hasPage) {
+        state.activePageId = activeUnit.pages[0].id;
+      }
+    }
+  }
+
+  async function connectRoom(newRoomId) {
     roomId = (newRoomId || DEFAULT_ROOM_ID).trim();
     setSavedRoomId(roomId);
-    if (unsubscribeFirestore) unsubscribeFirestore();
+    clearAllRoomListeners();
     if (!firestoreDb) return;
 
     setSyncStatus('syncing', '연결 중...');
-    unsubscribeFirestore = firestoreDb.collection(FIRESTORE_COLLECTION).doc(roomId).onSnapshot((doc) => {
-      if (doc.exists && doc.data().payload) {
-        try {
-          const remoteData = JSON.parse(doc.data().payload);
-          if (!remoteData.subjects || !Array.isArray(remoteData.subjects)) {
-            setSyncStatus('offline', '방 ID 충돌 (시간표 방)');
-            showToast('시간표 전용 방 ID입니다. 정리노트용 방 ID를 사용해 주세요.');
+
+    const metaRef = firestoreDb.collection(FIRESTORE_COLLECTION).doc(`${roomId}__meta`);
+    const legacyRef = firestoreDb.collection(FIRESTORE_COLLECTION).doc(roomId);
+
+    try {
+      const metaSnap = await metaRef.get();
+
+      if (!metaSnap.exists) {
+        // 기존 단일 문서(timetables/{roomId})가 있는지 확인 후 자동 마이그레이션 또는 시간표 방 충돌 차단
+        const legacySnap = await legacyRef.get();
+        if (legacySnap.exists) {
+          const legacyDocData = legacySnap.data() || {};
+          // 시간표 등 다른 앱 전용 문서인지 검사
+          if (legacyDocData.appType && legacyDocData.appType !== 'notebook' && legacyDocData.appType !== 'notebook_v2') {
+            setSyncStatus('offline', '방 ID 충돌 (다른 앱 방)');
+            showToast('다른 앱 전용 방 ID입니다. 정리노트용 방 ID를 사용해 주세요.');
             return;
           }
-          isRemoteUpdate = true;
-          state = { ...DEFAULT_STATE, ...remoteData };
-          if (!state.appTitle) state.appTitle = "지현's 정리노트";
+          if (legacyDocData.payload) {
+            try {
+              const parsedLegacy = JSON.parse(legacyDocData.payload);
+              if (!parsedLegacy.subjects || !Array.isArray(parsedLegacy.subjects)) {
+                setSyncStatus('offline', '방 ID 충돌 (시간표 방)');
+                showToast('시간표 전용 방 ID입니다. 정리노트용 방 ID를 사용해 주세요.');
+                return;
+              }
+              // 레거시 단일 문서 정리노트 데이터를 분산 문서 구조로 자동 마이그레이션
+              isRemoteUpdate = true;
+              state = { ...DEFAULT_STATE, ...parsedLegacy };
+              if (!state.appTitle) state.appTitle = "지현's 정리노트";
+              ensureValidActiveSelection();
+              saveLocalOnly();
+              setTheme(state.theme || 'light', false);
+              renderAppTitle();
+              renderAll();
+              isRemoteUpdate = false;
 
-          if (db) {
-            const tx = db.transaction(STORE_NAME, 'readwrite');
-            tx.objectStore(STORE_NAME).put(state, 'main');
+              syncMetaToFirebase();
+              state.subjects.forEach(sub => syncSubjectToFirebase(sub.id));
+              showToast('기존 정리노트 데이터를 과목별 분산 저장 구조로 자동 업그레이드했습니다.');
+            } catch (parseErr) {
+              console.error('레거시 데이터 마이그레이션 오류:', parseErr);
+              isRemoteUpdate = false;
+            }
+          } else {
+            // payload가 없고 subjects도 없으면 시간표 방으로 간주
+            setSyncStatus('offline', '방 ID 충돌 (다른 앱 방)');
+            showToast('다른 앱에서 사용 중인 방 ID입니다. 새로운 방 ID를 입력해 주세요.');
+            return;
           }
-
-          setTheme(state.theme || 'light', false);
-          renderAppTitle();
-          renderAll();
-          isRemoteUpdate = false;
-          setSyncStatus('online', `동기화됨 (${roomId})`);
-        } catch (err) {
-          console.error('원격 데이터 파싱 오류:', err);
-          isRemoteUpdate = false;
+        } else {
+          // 완전히 새로운 방: 현재 로컬 상태를 분산 문서로 최초 업로드
+          syncMetaToFirebase();
+          state.subjects.forEach(sub => syncSubjectToFirebase(sub.id));
         }
-      } else {
-        // 문서가 없으면 현재 로컬 상태를 최초 업로드
-        syncToFirebase();
-        setSyncStatus('online', `새 방 연결 (${roomId})`);
+      }
+    } catch (initErr) {
+      console.error('초기 방 확인 오류:', initErr);
+    }
+
+    // 메타 문서 실시간 구독 시작
+    unsubscribeMeta = metaRef.onSnapshot((doc) => {
+      if (!doc.exists || !doc.data().payload) return;
+      try {
+        const remoteMeta = JSON.parse(doc.data().payload);
+        isRemoteUpdate = true;
+
+        if (remoteMeta.appTitle) state.appTitle = remoteMeta.appTitle;
+        if (remoteMeta.theme) state.theme = remoteMeta.theme;
+        if (typeof remoteMeta.revealAllCloze === 'boolean') state.revealAllCloze = remoteMeta.revealAllCloze;
+        if (Array.isArray(remoteMeta.labels)) state.labels = remoteMeta.labels;
+        if (remoteMeta.activeSubjectId) state.activeSubjectId = remoteMeta.activeSubjectId;
+        if (remoteMeta.activeUnitId) state.activeUnitId = remoteMeta.activeUnitId;
+        if (remoteMeta.activePageId) state.activePageId = remoteMeta.activePageId;
+
+        const order = Array.isArray(remoteMeta.subjectOrder) ? remoteMeta.subjectOrder : [];
+        if (order.length > 0) {
+          const orderSet = new Set(order);
+          // 원격에서 삭제된 과목 로컬에서도 정리
+          state.subjects = state.subjects.filter(s => orderSet.has(s.id));
+
+          // 아직 로드되지 않은 새 과목 플레이스홀더 준비 및 순서 정렬
+          const existingMap = new Map(state.subjects.map(s => [s.id, s]));
+          const orderedSubjects = [];
+          order.forEach(subId => {
+            if (existingMap.has(subId)) {
+              orderedSubjects.push(existingMap.get(subId));
+            } else {
+              orderedSubjects.push({
+                id: subId,
+                name: '불러오는 중...',
+                color: '#3b82f6',
+                units: [{ id: 'u_tmp_' + subId, title: '1단원', pages: [{ id: 'p_tmp_' + subId, title: '1-1 페이지', notes: [] }] }]
+              });
+            }
+          });
+          state.subjects = orderedSubjects;
+          syncSubjectListeners(order);
+        }
+
+        ensureValidActiveSelection();
+        saveLocalOnly();
+        setTheme(state.theme || 'light', false);
+        renderAppTitle();
+        renderAll();
+        isRemoteUpdate = false;
+        refreshOnlineBadge();
+      } catch (err) {
+        console.error('메타 원격 데이터 파싱 오류:', err);
+        isRemoteUpdate = false;
       }
     }, (err) => {
-      console.error('Firestore 구독 오류:', err);
+      console.error('Firestore 메타 구독 오류:', err);
       setSyncStatus('offline', '연결 오류');
     });
   }
@@ -1702,7 +1781,6 @@
     setTheme(state.theme || 'light', false);
     renderAppTitle();
     renderAll();
-    applySidebarState();
     updateHistoryButtons();
     initFirebase();
 
@@ -1773,7 +1851,7 @@
     if (val && val !== state.appTitle) {
       pushUndoSnapshot();
       state.appTitle = val;
-      saveState();
+      saveState({ syncMeta: true });
     }
     renderAppTitle();
   }
@@ -1787,7 +1865,7 @@
     document.querySelectorAll('.theme-swatch').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.setTheme === themeName);
     });
-    if (shouldSave) saveState();
+    if (shouldSave) saveState({ syncMeta: true });
   }
 
   /* =========================================================
@@ -1826,7 +1904,7 @@
           state.activeUnitId = firstUnit ? firstUnit.id : null;
           state.activePageId = (firstUnit && firstUnit.pages[0]) ? firstUnit.pages[0].id : null;
           closeEditor();
-          saveState();
+          saveState({ syncMeta: true });
           renderAll();
         }
       }, [
@@ -1897,7 +1975,7 @@
     const temp = state.subjects[index];
     state.subjects[index] = state.subjects[target];
     state.subjects[target] = temp;
-    saveState();
+    saveState({ syncMeta: true });
     renderSubjectManageList();
     renderSubjects();
   }
@@ -1907,7 +1985,7 @@
     if (sub && sub.color !== color) {
       pushUndoSnapshot();
       sub.color = color;
-      saveState();
+      saveState({ syncMeta: false, subjectIds: [id] });
       renderSubjects();
     }
   }
@@ -1917,7 +1995,7 @@
     if (sub && newName.trim() && sub.name !== newName.trim()) {
       pushUndoSnapshot();
       sub.name = newName.trim();
-      saveState();
+      saveState({ syncMeta: false, subjectIds: [id] });
       renderSubjects();
     }
   }
@@ -1941,7 +2019,8 @@
     state.activeUnitId = uId;
     state.activePageId = pId;
     nameInput.value = '';
-    saveState();
+    syncSubjectListeners(state.subjects.map(s => s.id));
+    saveState({ syncMeta: true, subjectIds: [newId] });
     renderSubjectManageList();
     renderAll();
     showToast(`'${name}' 과목이 추가되었습니다.`);
@@ -1960,7 +2039,8 @@
       state.activeUnitId = first.units[0]?.id || null;
       state.activePageId = first.units[0]?.pages[0]?.id || null;
     }
-    saveState();
+    deleteSubjectDocFromFirebase(id);
+    saveState({ syncMeta: true });
     renderSubjectManageList();
     renderAll();
     showToast('과목이 삭제되었습니다. (실행 취소 가능)');
@@ -1990,11 +2070,8 @@
           state.activeUnitId = unit.id;
           state.activePageId = unit.pages[0]?.id || null;
           closeEditor();
-          saveState();
+          saveState({ syncMeta: true });
           renderAll();
-          if (window.innerWidth <= 768) {
-            setSidebarOpen(false);
-          }
         }
       }, [
         el('span', {
@@ -2013,12 +2090,8 @@
             state.activeUnitId = unit.id;
             state.activePageId = page.id;
             closeEditor();
-            saveState();
+            saveState({ syncMeta: true });
             renderAll();
-            /* 모바일에서 페이지 선택 시 목차 자동 접기 */
-            if (window.innerWidth <= 768) {
-              setSidebarOpen(false);
-            }
           }
         }, [
           el('span', { text: '📄 ' + page.title })
@@ -2047,7 +2120,7 @@
     });
     state.activeUnitId = uId;
     state.activePageId = pId;
-    saveState();
+    saveState({ syncMeta: true, subjectIds: [sub.id] });
     renderAll();
   }
 
@@ -2059,7 +2132,7 @@
     if (title && title.trim() && title.trim() !== unit.title) {
       pushUndoSnapshot();
       unit.title = title.trim();
-      saveState();
+      saveState({ syncMeta: false, subjectIds: [sub.id] });
       renderAll();
     }
   }
@@ -2076,7 +2149,7 @@
       state.activeUnitId = sub.units[0].id;
       state.activePageId = sub.units[0].pages[0]?.id || null;
     }
-    saveState();
+    saveState({ syncMeta: true, subjectIds: [sub.id] });
     renderAll();
     showToast('단원이 삭제되었습니다. (실행 취소 가능)');
   }
@@ -2084,17 +2157,6 @@
   function renderPageTabs() {
     const bar = document.getElementById('pageTabBar');
     bar.innerHTML = '';
-
-    /* 맨 왼쪽에 목차 접기/펼치기 아코디언 토글 버튼 배치 */
-    bar.appendChild(el('button', {
-      type: 'button',
-      id: 'sidebarToggleBtn',
-      className: 'sidebar-toggle-btn' + (isSidebarOpen ? ' is-open' : ''),
-      text: isSidebarOpen ? '✕ 목차 닫기' : '☰ 목차',
-      title: '단원 목차 접기/펼치기',
-      onClick: toggleSidebar
-    }));
-
     const unit = getActiveUnit();
     if (!unit) return;
 
@@ -2116,7 +2178,7 @@
         onClick: () => {
           state.activePageId = page.id;
           closeEditor();
-          saveState();
+          saveState({ syncMeta: true });
           renderAll();
         }
       }, children);
@@ -2132,9 +2194,10 @@
   }
 
   function addSubPage() {
+    const sub = getActiveSubject();
     const unit = getActiveUnit();
-    if (!unit) return;
-    const unitIdx = getActiveSubject().units.indexOf(unit) + 1;
+    if (!sub || !unit) return;
+    const unitIdx = sub.units.indexOf(unit) + 1;
     const nextSubNum = unit.pages.length + 1;
     const title = prompt('새 세부 페이지 이름:', unitIdx + '-' + nextSubNum + ' ');
     if (!title || !title.trim()) return;
@@ -2142,31 +2205,33 @@
     const pId = 'p_' + Date.now();
     unit.pages.push({ id: pId, title: title.trim(), notes: [] });
     state.activePageId = pId;
-    saveState();
+    saveState({ syncMeta: true, subjectIds: [sub.id] });
     renderAll();
   }
 
   function renameCurrentPage() {
+    const sub = getActiveSubject();
     const page = getActivePage();
-    if (!page) return;
+    if (!sub || !page) return;
     const title = prompt('세부 페이지 이름 수정:', page.title);
     if (title && title.trim() && title.trim() !== page.title) {
       pushUndoSnapshot();
       page.title = title.trim();
-      saveState();
+      saveState({ syncMeta: false, subjectIds: [sub.id] });
       renderAll();
     }
   }
 
   function deletePage(pageId) {
+    const sub = getActiveSubject();
     const unit = getActiveUnit();
-    if (unit.pages.length <= 1) return;
+    if (!sub || !unit || unit.pages.length <= 1) return;
     pushUndoSnapshot();
     unit.pages = unit.pages.filter(p => p.id !== pageId);
     if (state.activePageId === pageId) {
       state.activePageId = unit.pages[0].id;
     }
-    saveState();
+    saveState({ syncMeta: true, subjectIds: [sub.id] });
     renderAll();
     showToast('세부 페이지가 삭제되었습니다. (실행 취소 가능)');
   }
@@ -2290,7 +2355,7 @@
   function toggleAllCloze() {
     state.revealAllCloze = !state.revealAllCloze;
     updateClozeVisibility();
-    saveState();
+    saveState({ syncMeta: true });
   }
 
   function updateClozeVisibility() {
@@ -2462,7 +2527,7 @@
   }
 
   /* =========================================================
-     에디터 및 노트 관리 함수
+     에디터 및 노트 관리 함수 (이미지 자동 리사이징·압축 포함)
      ========================================================= */
   function populateLabelSelect() {
     const select = document.getElementById('noteLabelSelect');
@@ -2700,13 +2765,54 @@
     editor.focus();
   }
 
+  function compressImageDataUrl(dataUrl, maxDim = 1200, quality = 0.82) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        // 투명 배경 PNG가 검게 변하지 않도록 흰색 배경 채움
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        const compressed = canvas.toDataURL('image/jpeg', quality);
+        resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    });
+  }
+
   function handleMediaUpload(event, type) {
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (e) => {
-      if (type === 'image') tempImageData = e.target.result;
-      if (type === 'audio') tempAudioData = e.target.result;
+    reader.onload = async (e) => {
+      if (type === 'image') {
+        const rawData = e.target.result;
+        if (file.size < 150 * 1024) {
+          tempImageData = rawData;
+        } else {
+          tempImageData = await compressImageDataUrl(rawData, 1200, 0.82);
+          showToast('클라우드 동기화 최적화를 위해 이미지 용량이 자동 압축되었습니다.');
+        }
+      }
+      if (type === 'audio') {
+        tempAudioData = e.target.result;
+      }
       updateAttachmentStatus();
     };
     reader.readAsDataURL(file);
@@ -2736,8 +2842,9 @@
   }
 
   function saveNote() {
+    const sub = getActiveSubject();
     const page = getActivePage();
-    if (!page) return;
+    if (!sub || !page) return;
     const html = document.getElementById('richEditor').innerHTML.trim();
     if (!html && !tempImageData && !tempAudioData) {
       showToast('내용을 입력하거나 파일을 첨부해 주세요.');
@@ -2765,7 +2872,7 @@
     }
 
     closeEditor();
-    saveState();
+    saveState({ syncMeta: false, subjectIds: [sub.id] });
     renderNotes();
     showToast('노트가 저장되었습니다.');
   }
@@ -2777,23 +2884,27 @@
   }
 
   function deleteNote(noteId) {
-    pushUndoSnapshot();
+    const sub = getActiveSubject();
     const page = getActivePage();
+    if (!sub || !page) return;
+    pushUndoSnapshot();
     page.notes = page.notes.filter(n => n.id !== noteId);
-    saveState();
+    saveState({ syncMeta: false, subjectIds: [sub.id] });
     renderNotes();
     showToast('노트가 삭제되었습니다. (실행 취소 가능)');
   }
 
   function moveNote(index, dir) {
+    const sub = getActiveSubject();
     const page = getActivePage();
+    if (!sub || !page) return;
     const target = index + dir;
     if (target < 0 || target >= page.notes.length) return;
     pushUndoSnapshot();
     const temp = page.notes[index];
     page.notes[index] = page.notes[target];
     page.notes[target] = temp;
-    saveState();
+    saveState({ syncMeta: false, subjectIds: [sub.id] });
     renderNotes();
   }
 
@@ -2836,7 +2947,7 @@
     if (lbl && val.trim() && lbl[field] !== val.trim()) {
       pushUndoSnapshot();
       lbl[field] = val.trim();
-      saveState();
+      saveState({ syncMeta: true });
       renderNotes();
       if (document.getElementById('editorBox').style.display === 'block') {
         populateLabelSelect();
@@ -2851,7 +2962,7 @@
     pushUndoSnapshot();
     state.labels.push({ id: 'lbl_' + Date.now(), emoji, name });
     document.getElementById('newLabelName').value = '';
-    saveState();
+    saveState({ syncMeta: true });
     renderLabelManageList();
     if (document.getElementById('editorBox').style.display === 'block') {
       populateLabelSelect();
@@ -2865,7 +2976,7 @@
     }
     pushUndoSnapshot();
     state.labels = state.labels.filter(l => l.id !== id);
-    saveState();
+    saveState({ syncMeta: true });
     renderLabelManageList();
     renderNotes();
   }
@@ -2901,8 +3012,17 @@
           throw new Error('올바른 학습 노트 JSON 형식이 아닙니다.');
         }
         pushUndoSnapshot();
+        const oldIds = new Set(state.subjects.map(s => s.id));
         state = { ...DEFAULT_STATE, ...imported };
-        saveState();
+        ensureValidActiveSelection();
+
+        const newIds = new Set(state.subjects.map(s => s.id));
+        oldIds.forEach(id => {
+          if (!newIds.has(id)) deleteSubjectDocFromFirebase(id);
+        });
+
+        syncSubjectListeners(state.subjects.map(s => s.id));
+        saveState({ syncMeta: true, syncAllSubjects: true });
         setTheme(state.theme || 'light', false);
         renderAppTitle();
         renderAll();
